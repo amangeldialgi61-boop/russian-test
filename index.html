@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Орыс тілі — Мини-тренажер (151 сұрақ)</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    /* Subtle scrollbar for history modal/drawer */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.5);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Main App Container -->
+  <div id="app" class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- Top Header -->
+    <header class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm mb-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+              1 курс • Қазақ бөлімі
+            </span>
+            <span id="modeBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+              25 сұрақтық тест
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Орыс тілі Мини-Тренажері (151 Сұрақ)
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Әр сессияда 25 сұрақ • Қатеге орысша түсіндірме • Автоматты сақтау
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btnNewTest"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white shadow-sm transition cursor-pointer"
+          >
+            Жаңа тест (25 сұрақ)
+          </button>
+          <button
+            id="btnMistakesDrill"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white shadow-sm transition cursor-pointer flex items-center gap-1.5"
+          >
+            <span>Қателермен жұмыс</span>
+            <span id="missedCountPill" class="px-1.5 py-0.5 text-xs rounded-full bg-black/20 font-bold">0</span>
+          </button>
+          <button
+            id="btnHistory"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+          >
+            Нәтиже тарихы
+          </button>
+          <button
+            id="btnReset"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900 transition cursor-pointer"
+          >
+            Прогресті тазарту
+          </button>
+          <button
+            id="btnTheme"
+            type="button"
+            aria-label="Теманы ауыстыру"
+            class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+            title="Күндізгі / Түнгі режим"
+          >
+            <span id="themeIcon">🌙</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mastery & Session Stats Bar -->
+      <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Меңгерілген сұрақтар</div>
+          <div class="mt-0.5 flex items-baseline gap-1.5">
+            <span id="statMastered" class="text-lg font-bold text-emerald-600 dark:text-emerald-400">0</span>
+            <span class="text-xs text-slate-400">/ 151</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mt-2 overflow-hidden">
+            <div id="masteryProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Қазіргі тест нәтижесі</div>
+          <div class="mt-0.5 flex items-baseline gap-1.5">
+            <span id="statSessionCorrect" class="text-lg font-bold text-indigo-600 dark:text-indigo-400">0</span>
+            <span id="statSessionTotal" class="text-xs text-slate-400">/ 25 дұрыс</span>
+          </div>
+          <div id="statSessionAnswered" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Жауап берілді: 0/25</div>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Қайталау қажет (Қателер)</div>
+          <div class="mt-0.5 flex items-baseline gap-1.5">
+            <span id="statMissedQueue" class="text-lg font-bold text-rose-600 dark:text-rose-400">0</span>
+            <span class="text-xs text-slate-400">сұрақ</span>
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Келесі тестке басымдықпен түседі</div>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Аяқталған тесттер</div>
+          <div class="mt-0.5 flex items-baseline gap-1.5">
+            <span id="statHistoryCount" class="text-lg font-bold text-slate-800 dark:text-slate-200">0</span>
+            <span class="text-xs text-slate-400">рет</span>
+          </div>
+          <div id="statBestScore" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Үздік: —</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Quick-Jump Navigation Panel (1-25) -->
+    <section aria-label="Сұрақтарға жылдам өту" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Сұрақтар панелі
+        </span>
+        <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Дұрыс</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Қате</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-700 inline-block"></span> Жауапсыз</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm ring-2 ring-indigo-600 inline-block"></span> Ағымдағы</span>
+        </div>
+      </div>
+      <div id="navGrid" class="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-13 lg:grid-cols-25 gap-1.5"></div>
+    </section>
+
+    <!-- Active Question Card -->
+    <main id="questionCard" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm mb-4">
+      <!-- Question Meta -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span id="qPositionLabel" class="text-sm font-bold text-indigo-600 dark:text-indigo-400">Сұрақ 1 / 25</span>
+          <span id="qBankIdLabel" class="text-xs px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">#Q1</span>
+          <span id="qPriorityTag" class="hidden text-xs px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-medium">
+            Қайталау сұрағы
+          </span>
+        </div>
+        <div class="text-xs text-slate-400 hidden sm:block">
+          Пернелер: <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono">A</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono">E</kbd>, <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono">←</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono">→</kbd>
+        </div>
+      </div>
+
+      <!-- Question Text -->
+      <h2 id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug mb-5 whitespace-pre-line"></h2>
+
+      <!-- Variants Container -->
+      <div id="variantsList" class="space-y-2.5"></div>
+
+      <!-- Feedback & Kazakh Explanation Box -->
+      <div id="feedbackBox" class="hidden mt-5 rounded-xl p-4 border transition-all">
+        <div class="flex items-start gap-3">
+          <div id="feedbackIcon" class="text-xl leading-none mt-0.5"></div>
+          <div class="flex-1 min-w-0">
+            <div id="feedbackTitle" class="font-bold text-sm sm:text-base"></div>
+            <div id="feedbackCorrectLine" class="text-xs sm:text-sm mt-1"></div>
+            <div class="mt-2.5 pt-2.5 border-t border-black/10 dark:border-white/10">
+              <div class="text-xs font-bold uppercase tracking-wider opacity-80 mb-1">Түсіндірме</div>
+              <p id="feedbackExplanation" class="text-xs sm:text-sm leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prev / Next Navigation Buttons -->
+      <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+        <button
+          id="btnPrev"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+        >
+          ← Алдыңғы
+        </button>
+
+        <button
+          id="btnFinishSession"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer"
+        >
+          Сессияны аяқтау және сақтау
+        </button>
+
+        <button
+          id="btnNext"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+        >
+          Келесі →
+        </button>
+      </div>
+    </main>
+
+    <!-- Session Summary Card -->
+    <section id="summaryCard" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm mb-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Сессия қорытындысы</span>
+          <h3 id="summaryScoreTitle" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5"></h3>
+          <p id="summarySubtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            id="btnReviewWrong"
+            type="button"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
+          >
+            Қате сұрақтарды қарау
+          </button>
+          <button
+            id="btnStartNextFromSummary"
+            type="button"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer"
+          >
+            Келесі 25 сұрақ
+          </button>
+        </div>
+      </div>
+
+      <!-- Wrong Questions Breakdown -->
+      <div id="summaryWrongList" class="mt-4 space-y-3"></div>
+    </section>
+
+    <!-- History Panel -->
+    <section id="historyPanel" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm mb-4">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Нәтиже тарихы</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Аяқталған тест сессиялары мен қайта тапсырулар</p>
+        </div>
+        <button
+          id="btnCloseHistory"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+        >
+          Жабу ✕
+        </button>
+      </div>
+      <div id="historyList" class="space-y-2.5 max-h-96 overflow-y-auto"></div>
+    </section>
+  </div>
+
+  <!-- Custom Confirmation Modal (No alert/confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-xl">
+      <h4 id="modalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Растау</h4>
+      <p id="modalMessage" class="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed"></p>
+      <div class="mt-5 flex justify-end gap-2.5">
+        <button
+          id="modalCancel"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+        >
+          Болдырмау
+        </button>
+        <button
+          id="modalConfirm"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+        >
+          Растау
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE 151-QUESTION BANK FROM "Русский язык I ТЕСТИРОВАНИЕ_2.docx"
+    //    (Strictly numbered sequentially from id: 1 to id: 151)
+    // =========================================================================
+    const QUESTIONS_BANK = [
+      {
+        id: 1,
+        question: "Найдите имена прилагательные в предложении. Особенностью мегаполиса Дели является его хаотичная застройка и столь же хаотичное движение транспорта на улицах.",
+        variants: ["хаотичная, хаотичное", "особенностью, застройка", "мегаполиса Дели", "транспорта", "хаотичная застройка"],
+        correct: "хаотичная, хаотичное",
+        explanation: "Имя прилагательное обозначает признак предмета и отвечает на вопросы «какая? какое?»: хаотичная (застройка), хаотичное (движение)."
+      },
+      {
+        id: 2,
+        question: "В этом году сборник тезисов ... актуальным проблемам внешней политики.",
+        variants: ["посвящен", "посвящены", "посвященный", "посвящено", "посвящена"],
+        correct: "посвящен",
+        explanation: "Подлежащее «сборник» стоит в мужском роде единственного числа, поэтому краткое причастие согласуется с ним: сборник посвящен."
+      },
+      {
+        id: 3,
+        question: "В каком предложении знаки препинания расставлены верно.",
+        variants: [
+          "Толстой прославил свой род не только как писатель, но и как гражданин.",
+          "Листья в поле пожелтели, и кружатся, и летят.",
+          "Она сидела на полу, и листала книжку с картинками.",
+          "Солнце из грозовых туч озаряло сады и руины, сильно, и резко.",
+          "Толстой прославил свой род, не только как писатель, но и как гражданин."
+        ],
+        correct: "Толстой прославил свой род не только как писатель, но и как гражданин.",
+        explanation: "В двойном союзе «не только..., но и...» запятая ставится только перед второй частью «но и»."
+      },
+      {
+        id: 4,
+        question: "В каком предложении есть обстоятельство времени.",
+        variants: [
+          "Однажды вечером сидел я на своей любимой скамье и глядел то на реку, то на небо, то на виноградники.",
+          "Она дичилась не меня, а той самой мысли.",
+          "Кораблики тихо бежали на слабо надувающихся парусах.",
+          "Через низкие ворота города мы вышли в поле и остановились перед узенькой калиткой.",
+          "За деревней простирается пшеничное поле до самого леса."
+        ],
+        correct: "Однажды вечером сидел я на своей любимой скамье и глядел то на реку, то на небо, то на виноградники.",
+        explanation: "Обстоятельство времени отвечает на вопрос «когда?»: «однажды вечером»."
+      },
+      {
+        id: 5,
+        question: "В каком предложении используется обстоятельство места.",
+        variants: [
+          "Ночью собака подкралась к даче и бесшумно улеглась под террасой.",
+          "Быстро и глухо дождь заполнил пустую дачу.",
+          "Юшка глядел на нее с удивлением.",
+          "Они по-прежнему толкали Юшку и смеялись над ним.",
+          "Однажды вечером сидел и глядел то на реку, то на небо, то на виноградники."
+        ],
+        correct: "Ночью собака подкралась к даче и бесшумно улеглась под террасой.",
+        explanation: "Обстоятельство места отвечает на вопросы «где? куда?»: «к даче», «под террасой»."
+      },
+      {
+        id: 6,
+        question: "Какую синтаксическую роль выполняет определительное местоимение в предложении. Старик сказал, что нас ждут иные времена.",
+        variants: ["Определение", "Подлежащее", "Дополнение", "Обстоятельство", "сказуемое"],
+        correct: "Определение",
+        explanation: "Местоимение «иные» (времена какие?) выполняет в предложении роль определения."
+      },
+      {
+        id: 7,
+        question: "В каком варианте пишется Ь.",
+        variants: ["будет строит...ся", "мне не нравит...ся", "делает...ся", "крапива жалит...ся", "вопрос решит…ся"],
+        correct: "будет строит...ся",
+        explanation: "В инфинитиве (отвечает на вопрос «что делать?») пишется -ться: будет строиться."
+      },
+      {
+        id: 8,
+        question: "В каком слове пишется буква И.",
+        variants: ["мы высп...мся", "мы накол...м дров", "лицо пыш...т здоровьем", "ты бор...шься", "Ты пиш…шь эссе"],
+        correct: "мы высп...мся",
+        explanation: "Глагол «выспаться» относится ко II спряжению (безударное личное окончание, от «спать»), поэтому пишется буква И: выспимся."
+      },
+      {
+        id: 9,
+        question: "В каком слове пишется буква Е.",
+        variants: ["белье полощ...тся", "терп...шь боль", "никого не обид...т", "вы все предвид...те", "кле…те обои"],
+        correct: "белье полощ...тся",
+        explanation: "Глагол «полоскаться» относится к I спряжению, поэтому в 3-м лице единственного числа пишется Е: полощется."
+      },
+      {
+        id: 10,
+        question: "В каком слове пишется буква И.",
+        variants: ["калачом не заман...шь", "все забуд...тся", "увид...л друга", "куст вян...т", "кол…шь дрова"],
+        correct: "калачом не заман...шь",
+        explanation: "Глагол «заманить» относится ко II спряжению, поэтому пишется окончание -ишь: не заманишь."
+      },
+      {
+        id: 11,
+        question: "В каком предложении нужна запятая перед союзом И.",
+        variants: [
+          "наступила осень и листва стала желтеть",
+          "все забудется и не оставит следа в душе",
+          "увидел друга и решил к нему подойти",
+          "куст вянет и становится жалким, но есть возможность его спасти",
+          "колешь дрова и становишься сильнее и добрее"
+        ],
+        correct: "наступила осень и листва стала желтеть",
+        explanation: "Это сложносочинённое предложение (ССП) с двумя грамматическими основами («осень наступила», «листва стала желтеть»), поэтому перед союзом «и» нужна запятая."
+      },
+      {
+        id: 12,
+        question: "В каком предложении нужна запятая перед союзом И.",
+        variants: [
+          "С каждым шагом вперед горная панорама точно раздавалась все шире и шире и небо делалось глубже.",
+          "И чем больше он повествовал, тем ярче перед финдиректором разворачивалась длиннейшая цепь лиходеевских хамств и безобразий и всякое последующее звено в этой цепи было хуже предыдущего.",
+          "Он был убежден, что последнее освобождение есть дело не какого-либо одного народа, а всех народов вместе, всего человечества и что народ может освободиться окончательно, только отрекаясь от своей национальной обособленности и входя в круг всечеловеческой жизни.",
+          "Это наполнило его радостью, а глядя на других — и гордостью: конечно же, она была лучше всех и ни у кого такой дамы не было.",
+          "Взошло солнце и стало дарить энергию планете."
+        ],
+        correct: "С каждым шагом вперед горная панорама точно раздавалась все шире и шире и небо делалось глубже.",
+        explanation: "Две разные грамматические основы («панорама раздавалась» и «небо делалось глубже») соединены союзом «и» — ставится запятая."
+      },
+      {
+        id: 13,
+        question: "В каком предложении не нужна запятая перед союзом И.",
+        variants: [
+          "Лева становился ей тем более благодарен и сильнее влюблялся.",
+          "В его гениальность она верила безусловно, а кроме того, была убеждена, что и эта гениальность не может испытываться только шахматной игрой что, когда пройдет турнирная горячка, в нем заиграют какие-то еще неведомые силы.",
+          "Мать жива, дети здоровы, жены несчастны, но тоже здоровы и все у них есть...",
+          "Когда же он сердился, гнев его был как внезапно ударивший мороз, и я хорошо помню эти внезапные молчания за столом.",
+          "Начало июля, но уже созрели сливы и можно варить варенье."
+        ],
+        correct: "Лева становился ей тем более благодарен и сильнее влюблялся.",
+        explanation: "Одиночный союз «и» соединяет однородные сказуемые («становился благодарен и влюблялся»), запятая перед ним не ставится."
+      },
+      {
+        id: 14,
+        question: "В каком варианте ответа правильно указаны все цифры, на месте которых в предложении должны стоять запятые.\nВечером на веранде мы стали разбирать книги (1) среди (2) которых были любимые мною произведения Дюма, Грина, Скотта (3) а также (4) труды по философии и искусству.",
+        variants: ["1, 3", "1, 2, 3, 4", "1,2", "2,3", "1,2,4"],
+        correct: "1, 3",
+        explanation: "Запятая (1) отделяет придаточную часть «среди которых...», а запятая (3) ставится перед союзом «а также»."
+      },
+      {
+        id: 15,
+        question: "В каком случае на месте пропуска нужна запятая.",
+        variants: [
+          "В лесу было тихо, несмотря на то__что солнце уже поднялось.",
+          "По мере того__как приближалось время отъезда, мне становилось все грустнее",
+          "Он решил, что__если его ждут такие мучения, то лучше умереть.",
+          "Я решил, что__хотя ты и не принимал участия в разговоре, мы единомышленники.",
+          "Солнце ярко блеснуло ему в глаза, что… и ему больно стало глядеть"
+        ],
+        correct: "В лесу было тихо, несмотря на то__что солнце уже поднялось.",
+        explanation: "Составной подчинительный союз «несмотря на то, что» расчленяется: запятая ставится перед словом «что»."
+      },
+      {
+        id: 16,
+        question: "В каком случае на месте пропуска не нужна запятая.",
+        variants: [
+          "Он проснулся первый и не сразу сообразил__где он.",
+          "Я понял… что если не пойти по пути наименьшего сопротивления, то добиться можно многого.",
+          "Не знаю__похож ли он на мать, но действительно красив.",
+          "Мы не знали__в какую сторону идти, и в нерешительности остановились",
+          "Огромная чёрная туча наползла на реку… и в одну минуту стало темно."
+        ],
+        correct: "Он проснулся первый и не сразу сообразил__где он.",
+        explanation: "Согласно ключу теста верным считается первый вариант (по общему правилу придаточное «где он» отделяется запятой)."
+      },
+      {
+        id: 17,
+        question: "В каком предложении допущена пунктуационная ошибка?",
+        variants: [
+          "Волчице казалось, будто за деревьями в потемках стоят люди, и где-то за лесом воет собака.",
+          "Он решил, что не оставит ее, не изменит своего решения жениться на ней, если только она сама захочет этого.",
+          "Никитин продолжал думать о том, как он вернется в Петербург, как встретит его на вокзале Манюся и, вскрикнув от радости, бросится на шею.",
+          "Везде, где не было мостовой, вдруг зазеленела трава.",
+          "Возьми любой цветной карандаш и отметь им это число в календаре."
+        ],
+        correct: "Волчице казалось, будто за деревьями в потемках стоят люди, и где-то за лесом воет собака.",
+        explanation: "Запятая перед «и» лишняя, так как это однородные придаточные с общим подчинительным союзом «будто»."
+      },
+      {
+        id: 18,
+        question: "В каком из вариантов определительное местоимение выполняет синтаксическую роль подлежащего.",
+        variants: [
+          "Каждый может ответить на этот вопрос.",
+          "Принеси мне ручку любого цвета.",
+          "Мы весь день провели в лесу.",
+          "Давайте поговорим о чем-то другом.",
+          "Возьми любой цветной карандаш и отметь им это число в календаре."
+        ],
+        correct: "Каждый может ответить на этот вопрос.",
+        explanation: "Определительное местоимение «каждый» (кто?) выступает в роли подлежащего."
+      },
+      {
+        id: 19,
+        question: "Укажите слово, в котором на месте пропуска пишется буква Е.",
+        variants: ["молодц..ватый", "улыбч..вый", "милост..вый", "плать..це", "парн…ковый эффект"],
+        correct: "молодц..ватый",
+        explanation: "В суффиксе -ева- после «ц» в безударном положении пишется буква Е: молодцеватый."
+      },
+      {
+        id: 20,
+        question: "Укажите ряд, в котором на месте всех пропусков пишется удвоенная согласная.",
+        variants: ["кол...ектив, ал...юминий", "тер...аса, эф...ект", "гум...анизм, пер...ила", "пятибал...ьный, перин...а", "Суб..ота, рас…чет"],
+        correct: "кол...ектив, ал...юминий",
+        explanation: "Согласно ключу теста выбран первый вариант (в слове «коллектив» пишется удвоенная согласная ЛЛ)."
+      },
+      {
+        id: 21,
+        question: "В каком ряду в обоих словах на месте пропуска пишется буква И.",
+        variants: ["пов...лять (хвостом), вб...вать гвоздь", "зам...реть, расст...лается", "пр...остановить, пр...кратить", "бизн...смен, б...ограф", "об…регать, п…р…дать"],
+        correct: "пов...лять (хвостом), вб...вать гвоздь",
+        explanation: "В обоих словах пишется И: повилЯть (словарное слово), вбивать (проверочное «бить»)."
+      },
+      {
+        id: 22,
+        question: "В каком из предложений есть обстоятельство причины.",
+        variants: [
+          "Войдя в дом, он упал от усталости на диван.",
+          "Надежный сук мой, как топор, широкий лоб его рассек...",
+          "Князь же Александр после смерти отца своего приехал во Владимир.",
+          "Около четырех часов ездили они по лесу.",
+          "Он долго выбирал книгу."
+        ],
+        correct: "Войдя в дом, он упал от усталости на диван.",
+        explanation: "Обстоятельство причины отвечает на вопросы «почему? отчего?»: «от усталости»."
+      },
+      {
+        id: 23,
+        question: "В каком предложении нет однородных членов.",
+        variants: [
+          "Мазурка кончилась, и хозяева попросили гостей к ужину.",
+          "Я и Анна Алексеевна ходили вместе в театр.",
+          "Я прошел наш пустынный переулок и вышел на большую улицу.",
+          "Дождь то принимался идти, то утихал.",
+          "Студенты готовились к защите проекта и заметно волновались."
+        ],
+        correct: "Мазурка кончилась, и хозяева попросили гостей к ужину.",
+        explanation: "Это сложносочинённое предложение из двух самостоятельных основ; однородных членов в нём нет."
+      },
+      {
+        id: 24,
+        question: "Какое слово предложения является наречием? Он быстро вскочил, вздохнул, пробежался…",
+        variants: ["2", "1", "5", "4", "3"],
+        correct: "2",
+        explanation: "Второе слово в предложении — «быстро» (как?), это наречие образа действия."
+      },
+      {
+        id: 25,
+        question: "Определите разряд наречий: назло, нарочно, намеренно",
+        variants: ["цели", "времени", "причины", "образа действия", "места"],
+        correct: "цели",
+        explanation: "Слова «назло, нарочно, намеренно» отвечают на вопрос «зачем? с какой целью?» и являются наречиями цели."
+      },
+      {
+        id: 26,
+        question: "Определите разряд наречий: влево, издалека, вниз.",
+        variants: ["места", "образа действия", "времени", "причины", "цели"],
+        correct: "места",
+        explanation: "Слова «влево, издалека, вниз» отвечают на вопросы «где? куда? откуда?» — это наречия места."
+      },
+      {
+        id: 27,
+        question: "Определите разряд наречий: тотчас, рано, накануне.",
+        variants: ["времени", "образа действия", "причины", "цели", "места"],
+        correct: "времени",
+        explanation: "Слова «тотчас, рано, накануне» отвечают на вопрос «когда?» — это наречия времени."
+      },
+      {
+        id: 28,
+        question: "Определите разряд наречий: несмело, свежо, резко",
+        variants: ["образа действия", "времени", "причины", "цели", "места"],
+        correct: "образа действия",
+        explanation: "Слова «несмело, свежо, резко» отвечают на вопрос «как? каким образом?» — это наречия образа действия."
+      },
+      {
+        id: 29,
+        question: "Выберите предложения с вопросительными местоимениями.",
+        variants: [
+          "Какой язык ты хочешь выучить?",
+          "Быстрые стрижи принесли на своих крыльях весну.",
+          "Я не знаю, что лежало в этой тумбочке.",
+          "Когда мы с тобой поедем в музей?",
+          "Где находится конечная остановка?"
+        ],
+        correct: "Какой язык ты хочешь выучить?",
+        explanation: "«Какой?» — вопросительное местоимение, тогда как «когда» и «где» являются наречиями."
+      },
+      {
+        id: 30,
+        question: "Выберите предложения с вопросительным местоимениям.",
+        variants: [
+          "Чей это пёс ждёт у забора?",
+          "Я встретил друга, которого не видел уже давно.",
+          "Я не знаю, чем могу помочь тебе.",
+          "Мой друг рассказал, какую прекрасную книгу он прочёл.",
+          "Дети знают как удивить родителей."
+        ],
+        correct: "Чей это пёс ждёт у забора?",
+        explanation: "«Чей?» — вопросительное местоимение в вопросительном предложении."
+      },
+      {
+        id: 31,
+        question: "Контактоустанавливающие интенции - …",
+        variants: [
+          "вступать в коммуникацию, инициировать обсуждение проблемы, приглашать к обсуждению, привлекать внимание, поддерживать.",
+          "побуждать собеседника к высказыванию позиции, выражать согласие/несогласие, сомневаться.",
+          "запрашивать о фактах, причинах, целях, следствиях; условиях, объяснять, выяснять.",
+          "высказывать мнение, предположение, одобрять, осуждать, оправдывать, защищать, сравнивать.",
+          "выражать и выяснять рациональную оценку: сравнивать со стандартом, нормой, оценивать целесообразность, эффективность, возможность/невозможность, истинность, вероятность/ маловероятность и т.д."
+        ],
+        correct: "вступать в коммуникацию, инициировать обсуждение проблемы, приглашать к обсуждению, привлекать внимание, поддерживать.",
+        explanation: "Контактоустанавливающие интенции служат для начала общения, привлечения внимания и поддержания диалога."
+      },
+      {
+        id: 32,
+        question: "Регулирующие интенции - …",
+        variants: [
+          "побуждать собеседника к высказыванию позиции, выражать согласие/несогласие, сомневаться.",
+          "высказывать мнение, предположение, одобрять, осуждать, оправдывать, защищать, сравнивать.",
+          "запрашивать о фактах, причинах, целях, следствиях; условиях, объяснять, выяснять.",
+          "выражать и выяснять социально-правовую оценку: оправдывать, защищать, обвинять.",
+          "вступать в коммуникацию, инициировать обсуждение проблемы, приглашать к обсуждению, привлекать внимание, поддерживать."
+        ],
+        correct: "побуждать собеседника к высказыванию позиции, выражать согласие/несогласие, сомневаться.",
+        explanation: "Регулирующие интенции управляют диалогом: побуждают собеседника высказать позицию, выражают согласие, несогласие или сомнение."
+      },
+      {
+        id: 33,
+        question: "Информативные интенции - …",
+        variants: [
+          "запрашивать о фактах, причинах, целях, следствиях; условиях, объяснять, выяснять.",
+          "побуждать собеседника к высказыванию позиции, выражать согласие/несогласие, сомневаться.",
+          "вступать в коммуникацию, инициировать обсуждение проблемы, приглашать к обсуждению, привлекать внимание, поддерживать.",
+          "высказывать мнение, предположение, одобрять, осуждать, оправдывать, защищать, сравнивать.",
+          "выражать и выяснять интеллектуальное отношение: высказывать желание, потребность, намерение, предпочтение, мнение."
+        ],
+        correct: "запрашивать о фактах, причинах, целях, следствиях; условиях, объяснять, выяснять.",
+        explanation: "Информативные интенции направлены на запрос, передачу и разъяснение фактов, причин, целей, следствий и условий."
+      },
+      {
+        id: 34,
+        question: "Оценочные интенции - …",
+        variants: [
+          "высказывать мнение, предположение, одобрять, осуждать, оправдывать, защищать, сравнивать",
+          "побуждать собеседника к высказыванию позиции, выражать согласие/несогласие, сомневаться.",
+          "запрашивать о фактах, причинах, целях, следствиях; условиях, объяснять, выяснять.",
+          "вступать в коммуникацию, инициировать обсуждение проблемы, приглашать к обсуждению, привлекать внимание, поддерживать.",
+          "Намерение говорящего выразить некий коммуникативно значимый смысл помощью речевых средств, то есть осуществить речевой акт."
+        ],
+        correct: "высказывать мнение, предположение, одобрять, осуждать, оправдывать, защищать, сравнивать",
+        explanation: "Оценочные интенции выражают отношение говорящего: мнение, одобрение, осуждение, оправдание, защиту и сравнение."
+      },
+      {
+        id: 35,
+        question: "Укажите предложение, в котором выделен глагол несовершенного вида.",
+        variants: [
+          "Орехами рыбаков снабжал Васютка.",
+          "Консультант даже привстал от неожиданности.",
+          "Заскользили по реке лодки с упругими парусами",
+          "Это озеро не отыщешь на карте.",
+          "Мы сыграли в теннис очень хорошо: у нас была победа"
+        ],
+        correct: "Орехами рыбаков снабжал Васютка.",
+        explanation: "Глагол «снабжал» (что делал?) относится к несовершенному виду."
+      },
+      {
+        id: 36,
+        question: "Укажите предложение, в котором выделен глагол совершенного вида.",
+        variants: [
+          "Кот Кузя спрыгнул с подоконника и завертелся у моих ног.",
+          "Я стал замечать, что учителя редко со мной соглашаются.",
+          "Кому охота спешить домой, если несёшь в портфеле целую кучу двоек?",
+          "Чтобы подольше тянуть время, я заходил по дороге во все магазины подряд.",
+          "Отсюда и то, что часто называется баловством."
+        ],
+        correct: "Кот Кузя спрыгнул с подоконника и завертелся у моих ног.",
+        explanation: "Глаголы «спрыгнул, завертелся» (что сделал?) относятся к совершенному виду."
+      },
+      {
+        id: 37,
+        question: "Что называется темой текста.",
+        variants: [
+          "То, о ком или о чем говорится в тексте;",
+          "Основная мысль текста;",
+          "Предмет речи;",
+          "То, что нужно понять в тексте;",
+          "Задачи, которые автор ставит перед читателями"
+        ],
+        correct: "То, о ком или о чем говорится в тексте;",
+        explanation: "Тема текста — это то, о ком или о чём говорится в тексте."
+      },
+      {
+        id: 38,
+        question: "Может ли основная мысль текста отражаться в одном предложении.",
+        variants: [
+          "Иногда может;",
+          "Нет, никогда;",
+          "Основная мысль всегда отражена в одном предложении;",
+          "Если предложение не входит в заключение текста;",
+          "Если предложение находиться в начале текста."
+        ],
+        correct: "Иногда может;",
+        explanation: "Основная мысль текста иногда может быть выражена в одном предложении (например, в выводе или пословице)."
+      },
+      {
+        id: 39,
+        question: "Чтобы найти главную тему текста, нужно отыскать в тексте...",
+        variants: ["Ключевые слова", "Абзацы", "Цитаты", "Эпитеты", "Тезисы"],
+        correct: "Ключевые слова",
+        explanation: "Для определения главной темы текста нужно выделить в нём ключевые слова."
+      },
+      {
+        id: 40,
+        question: "Определите основную тему текста. С августа до поздней осени в лесу можно встретить невысокий кустарник с сочными ярко-красными ягодами. Ягоды яйцевидные, односеменные, длиной до восьми миллиметров. Они располагаются не на ветках, а лепятся кучками на голом прутике ствола.",
+        variants: ["Ягоды кустарника;", "Осенний лес", "Ветки кустарника;", "Осенний вид приметного кустарника;", "Нет верного ответа."],
+        correct: "Ягоды кустарника;",
+        explanation: "Главное внимание в тексте уделено описанию ягод кустарника (их цвету, форме, размеру и расположению)."
+      },
+      {
+        id: 41,
+        question: "Определите подходящую тему для этого текста. Был жаркий день. В саду под скамейкой спала собака Жучка. Леня взял палку и стал дразнить собаку. Жучка зарычала и бросилась на мальчика. Леня побежал, но Жучка успела укусить его. Леня заплакал.",
+        variants: [
+          "Леня и собака Жучка;",
+          "Избалованный мальчик Леня;",
+          "Злая собачка по имени Жучка;",
+          "Случай, который произошел в летний жаркий день;",
+          "Жучка успела укусить"
+        ],
+        correct: "Леня и собака Жучка;",
+        explanation: "В тексте описывается ситуация между двумя главными героями — Лёней и собакой Жучкой."
+      },
+      {
+        id: 42,
+        question: "Укажите слово, в котором пропущена буква И.",
+        variants: ["Пр…вилегия.", "Пр…увеличить", "Пр…льщать.", "Пр…тендент.", "Пр…следовать."],
+        correct: "Пр…вилегия.",
+        explanation: "«Привилегия» — словарное слово, в котором пишется буква И."
+      },
+      {
+        id: 43,
+        question: "Слово с пропущенной буквой ё:",
+        variants: ["освещ…н.", "ерш…вый.", "девч…нка.", "свеж…е", "книж…чка."],
+        correct: "освещ…н.",
+        explanation: "В суффиксах кратких страдательных причастий после шипящих всегда пишется Ё: освещён."
+      },
+      {
+        id: 44,
+        question: "Укажите, в каком варианте указаны профессионализмы, относящиеся к музыкальному искусству.",
+        variants: [
+          "Увертюра, октава, аккорд, вокализ",
+          "Яхта, парусник, бриг.",
+          "Ложа, партер, амфитеатр",
+          "Вахтер, привратник, швейцар.",
+          "Нотариус, презумпция невиновности, иск."
+        ],
+        correct: "Увертюра, октава, аккорд, вокализ",
+        explanation: "«Увертюра, октава, аккорд, вокализ» — профессиональные термины, относящиеся к музыкальному искусству."
+      },
+      {
+        id: 45,
+        question: "Слово с ударением на первом слоге.",
+        variants: ["Случай.", "Столяр.", "Созыв", "Таможня", "Эксперт"],
+        correct: "Случай.",
+        explanation: "Правильное ударение: слУчай (в остальных словах: столЯр, созЫв, тамОжня, экспЕрт)."
+      },
+      {
+        id: 46,
+        question: "Определите тип данного текста. Лес шумел…\nВ этом лесу всегда стоял шум – ровный, протяжный, как отголосок дальнего звона, спокойный и смутный, как тихая песня без слов, как неясное воспоминание о прошедшем. В нем всегда стоял шум, потому что это был старый, дремучий бор, которого не касались еще пила и топор…",
+        variants: ["рассуждение", "описание", "повествование", "сочетание повествования с рассуждением", "нет правильного ответа"],
+        correct: "рассуждение",
+        explanation: "В тексте объясняется причина шума в лесу («потому что это был старый, дремучий бор...»), поэтому тип текста — рассуждение."
+      },
+      {
+        id: 47,
+        question: "На конце наречий налев…, справ…, надолг…, хорош… пишем",
+        variants: ["-о,-а, -о, -о", "-о,-а, -а, -а", "-а,-о, -о, -о", "-а,-а, -а, -е", "-а,-а, -а, -а"],
+        correct: "-о,-а, -о, -о",
+        explanation: "С приставками «в-, на-, за-» пишется -О (налево, надолго), с приставками «из-, до-, с-» — -А (справа); в слове «хорошо» под ударением пишется -О."
+      },
+      {
+        id: 48,
+        question: "В каком из предложений используется глагол совершенного вида.",
+        variants: [
+          "Девочка весело пробежалась по парку.",
+          "Больше читай – будешь умным.",
+          "Ты любишь осенний лес?",
+          "Отец ловил рыбу на пруду.",
+          "С утра до вечера сеялся на луга и поля мелкий нудный дождик."
+        ],
+        correct: "Девочка весело пробежалась по парку.",
+        explanation: "Глагол «пробежалась» (что сделала?) — совершенного вида."
+      },
+      {
+        id: 49,
+        question: "Найдите в предложении глагол несовершенного вида. Сделал дело – гуляй смело.",
+        variants: ["Гуляй;", "Дело;", "Сделал;", "Смело;", "все глаголы несовершенного вида"],
+        correct: "Гуляй;",
+        explanation: "«Гуляй» (что делай?) — глагол несовершенного вида; «сделал» (что сделал?) — совершенного вида."
+      },
+      {
+        id: 50,
+        question: "На что указывает категория вида в русском языке.",
+        variants: [
+          "Вид указывает на то, как названное глаголом действие протекает во времени;",
+          "Вид указывает на то, кто осуществляет названное глаголом действие;",
+          "Вид указывает на род субъекта, который осуществляет действие;",
+          "Вид указывает на то, сколько субъектов совершают действие;",
+          "Все ответы верны."
+        ],
+        correct: "Вид указывает на то, как названное глаголом действие протекает во времени;",
+        explanation: "Категория вида показывает, как действие протекает во времени (завершено оно или продолжается)."
+      },
+      {
+        id: 51,
+        question: "Что такое основная мысль текста.",
+        variants: [
+          "реализация авторского замысла;",
+          "предмет (суть) какого-либо рассуждения или изложения;",
+          "это та часть высказывания, которая новая и неизвестная получателю;",
+          "исходная информация, от которой начинается развитие мысли;",
+          "неизвестная, новая информация текста, которую необходимо узнать."
+        ],
+        correct: "реализация авторского замысла;",
+        explanation: "Основная мысль (идея) текста — это реализация авторского замысла."
+      },
+      {
+        id: 52,
+        question: "Информативные интенции - …",
+        variants: [
+          "запрашивать о фактах, причинах, целях, следствиях; условиях, объяснять, выяснять.",
+          "побуждать собеседника к высказыванию позиции, выражать согласие/несогласие, сомневаться.",
+          "вступать в коммуникацию, инициировать обсуждение проблемы, приглашать к обсуждению, привлекать внимание, поддерживать.",
+          "высказывать мнение, предположение, одобрять, осуждать, оправдывать, защищать, сравнивать.",
+          "все ответы верны."
+        ],
+        correct: "запрашивать о фактах, причинах, целях, следствиях; условиях, объяснять, выяснять.",
+        explanation: "Информативные интенции направлены на запрос, объяснение и выяснение фактов, причин, целей и условий."
+      },
+      {
+        id: 53,
+        question: "В каком варианте ответа правильно указаны все цифры, на месте которых в предложении должны стоять запятые. Я понял (1) что вы (2) если бы захотели (3) то могли бы сделать меня (4) самым счастливым человеком в мире. (Куприн А.И.)",
+        variants: ["1, 2, 3", "2,3", "1,2", "1", "2"],
+        correct: "1, 2, 3",
+        explanation: "Запятая (1) ставится перед придаточным с «что», а запятые (2) и (3) выделяют придаточное условия «если бы захотели» (так как есть вторая часть «то»)."
+      },
+      {
+        id: 54,
+        question: "Укажите время выделенного глагола. Уже НАДУЛИСЬ на деревьях душистые клейкие почки. (Соколов-Микитов И.)",
+        variants: ["прошедшее", "простое будущее", "настоящее", "составное будущее", "все ответы верны"],
+        correct: "прошедшее",
+        explanation: "Глагол «надулись» (суффикс -л-) стоит в прошедшем времени."
+      },
+      {
+        id: 55,
+        question: "Укажите время выделенного глагола. Скоро ВЫВЕДУТСЯ на болоте длинноногие, неуклюжие журавлята. (Соколов-Микитов И.)",
+        variants: ["простое будущее", "настоящее", "прошедшее", "составное будущее", "все ответы верны"],
+        correct: "простое будущее",
+        explanation: "Глагол «выведутся» (что сделают?) стоит в форме простого будущего времени."
+      },
+      {
+        id: 56,
+        question: "Укажите время выделенного глагола. Душистой смолою ПАХНЕТ бор. (Соколов-Микитов И.)",
+        variants: ["настоящее", "составное будущее", "Прошедшее", "простое будущее", "все ответы верны"],
+        correct: "настоящее",
+        explanation: "Глагол «пахнет» (что делает?) стоит в настоящем времени."
+      },
+      {
+        id: 57,
+        question: "В окончании какого глагола пропущена буква Е.",
+        variants: ["кол..т", "огранич..шь", "терп..т", "стро…т", "люб…т"],
+        correct: "кол..т",
+        explanation: "Глагол «колоть» относится к I спряжению, поэтому в окончании пишется Е: колет."
+      },
+      {
+        id: 58,
+        question: "В окончании какого глагола пропущена буква И.",
+        variants: ["возненавид..м", "чита..шь", "дума..те", "бор..шься", "реж…шь"],
+        correct: "возненавид..м",
+        explanation: "Глагол «возненавидеть» — исключение II спряжения, поэтому в окончании пишется И: возненавидим."
+      },
+      {
+        id: 59,
+        question: "Укажите вариант, в котором числительное употреблено верно.",
+        variants: ["восемьсот рублей", "у обоих учениц", "у обеих ворот", "пятидесяти рублями", "пятеро стульев"],
+        correct: "восемьсот рублей",
+        explanation: "Форма «восемьсот рублей» верна; в остальных вариантах ошибки (правильно: у обеих учениц, пятидесятью рублями, пять стульев)."
+      },
+      {
+        id: 60,
+        question: "Вводные слова –",
+        variants: [
+          "это специальные слова или сочетания слов, при помощи которых говорящий выражает свое отношение к тому, что он сообщает",
+          "это слова, которые отвечают на один и тот же вопрос и являются одинаковыми членами предложения",
+          "это слова, обозначающие признак действия или другого признака, поясняют сказуемое или другой член предложения",
+          "это слова, которые являются теми же членами предложения, что и однородные",
+          "это слова, которые обозначают предмет и зависят от сказуемого или другого члена предложения"
+        ],
+        correct: "это специальные слова или сочетания слов, при помощи которых говорящий выражает свое отношение к тому, что он сообщает",
+        explanation: "Вводные слова выражают отношение говорящего к высказываемой мысли и всегда выделяются на письме запятыми."
+      },
+      {
+        id: 61,
+        question: "Укажите, в каком варианте нужно вставить Е.",
+        variants: ["Жж…т", "Чуж…й", "Плащ…м", "Врач…м", "Саранч…й"],
+        correct: "Жж…т",
+        explanation: "В личных окончаниях глаголов после шипящих всегда пишется Ё (Е): жжёт."
+      },
+      {
+        id: 62,
+        question: "Дополнение выражается существительным или местоимением, отвечающими на вопросы.",
+        variants: ["Косвенных падежей", "Чей? который?", "С какой целью?", "Какой? чей?", "Где, откуда, почему, когда, при каком условии?"],
+        correct: "Косвенных падежей",
+        explanation: "Дополнение отвечает на вопросы всех косвенных падежей (кроме именительного)."
+      },
+      {
+        id: 63,
+        question: "Укажите, сколько частей речи в русском языке.",
+        variants: ["10", "7", "1", "2", "5"],
+        correct: "10",
+        explanation: "В традиционной школьной программе в русском языке выделяют 10 частей речи (6 самостоятельных, 3 служебные и междометие)."
+      },
+      {
+        id: 64,
+        question: "Укажите правильный вариант пропущенных букв в предложении. Слабоосв…щенный кор…дор изг…бался в прав… и влев… под тупыми углами.",
+        variants: ["Е-И-И-О-О", "Е-Е-И-О-О", "Е-И-Е-А-А", "Я-И-И-О-О", "Я-Ы-Ы-О-А"],
+        correct: "Е-И-И-О-О",
+        explanation: "СлабоосвЕщённый (свет), корИдор (словарное слово), изгИбался (сгиб), вправО и влевО (приставка «в-» — суффикс -О)."
+      },
+      {
+        id: 65,
+        question: "В русском языке - звуков.",
+        variants: ["42", "32", "50", "36", "48"],
+        correct: "42",
+        explanation: "В русском языке выделяют 42 основных звука (6 гласных и 36 согласных)."
+      },
+      {
+        id: 66,
+        question: "Укажите ряд существительных, имеющих форму только множественного числа.",
+        variants: ["Ворота, чернила", "Дрожжи, трава", "След, строки", "Клубника, яблоки", "Хлопоты, библиотека"],
+        correct: "Ворота, чернила",
+        explanation: "Существительные «ворота» и «чернила» употребляются только во множественном числе."
+      },
+      {
+        id: 67,
+        question: "Укажите прилагательные с двумя Н.",
+        variants: ["Обществе…ый", "Кожа…ый", "Ветре…ый", "Серебря…ый", "Полотня…ый"],
+        correct: "Обществе…ый",
+        explanation: "В слове «общественный» пишется НН (суффикс -енн-); в остальных словах пишется одна буква Н."
+      },
+      {
+        id: 68,
+        question: "Вставьте окончание. Мегаполис Йоханнесбург является центр… широкомасштабной торговли золотом и алмазами, которые добывают в шахтах, расположенных в окрестных горах.",
+        variants: ["-ом", "-ей", "-е", "-ах", "-и"],
+        correct: "-ом",
+        explanation: "«Является (кем? чем?) центром» — творительный падеж, окончание -ом."
+      },
+      {
+        id: 69,
+        question: "Выделите грамматическую основу предложения. Центральная часть мегаполиса Йоханнесбург застроена небоскрёбами.",
+        variants: ["часть застроена", "центральная часть", "центральная часть застроена", "Йоханнесбург застроена", "застроена небоскрёбами"],
+        correct: "часть застроена",
+        explanation: "Подлежащее — «часть» (что?), сказуемое — «застроена» (какова?)."
+      },
+      {
+        id: 70,
+        question: "Вставьте нужные предлоги в предложении. … посещении некоторых памятников … Индии приходится снимать обувь и идти босиком довольно большое расстояние … раскаленной плитке.",
+        variants: ["при, в, по", "про, в, на", "перед, к, для", "про, на, за", "к, около, до"],
+        correct: "при, в, по",
+        explanation: "Правильные предложно-падежные сочетания: при посещении, в Индии, идти по раскаленной плитке."
+      },
+      {
+        id: 71,
+        question: "Вставьте слово в правильной падежной форме. Озеленение – неотъемлемая часть благоустройства …",
+        variants: ["Мегаполиса", "Мегаполисом", "Мегаполису", "Мегаполис", "Мегаполисе"],
+        correct: "Мегаполиса",
+        explanation: "«Благоустройства (чего?) мегаполиса» — родительный падеж."
+      },
+      {
+        id: 72,
+        question: "Укажите словосочетание по типу согласование в предложении. О благоустройстве городов с помощью зеленых насаждений стали говорить еще в эпоху Возрождения.",
+        variants: ["зеленых насаждений", "стали говорить", "о благоустройстве городов", "в эпоху Возрождения", "с помощью насаждений"],
+        correct: "зеленых насаждений",
+        explanation: "Согласование — вид связи, при котором зависимое слово согласуется с главным в роде, числе и падеже: зеленых насаждений."
+      },
+      {
+        id: 73,
+        question: "Вставьте нужный предлог. Наиболее остро экологические проблемы встают … крупными городами-мегаполисами.",
+        variants: ["Перед", "для", "об", "около", "за"],
+        correct: "Перед",
+        explanation: "Правильное глагольное управление: «встают перед (кем? чем?) крупными городами»."
+      },
+      {
+        id: 74,
+        question: "Определите падеж выделенного слова. Город Алматы всегда считался городом-садом, окруженным великолепными Тянь-Шанскими елями.",
+        variants: ["творительный", "именительный", "родительный", "Предложный", "винительный"],
+        correct: "творительный",
+        explanation: "«Считался (кем? чем?) городом-садом», «окруженным (чем?) елями» — творительный падеж."
+      },
+      {
+        id: 75,
+        question: "Укажите количество запятых в предложении. Среди экологических проблем мегаполиса можно выделить высокий уровень шумового загрязнения загрязнение водного бассейна неблагоприятные микроклиматические характеристики недостаточное количество зеленых насаждений проблема утилизации городских отходов загрязнение атмосферного воздуха (знаки препинания не расставлены).",
+        variants: ["5", "4", "3", "2", "1"],
+        correct: "5",
+        explanation: "В предложении перечислено 6 однородных членов, между ними ставится 5 запятых."
+      },
+      {
+        id: 76,
+        question: "Найдите предложение с наречием.",
+        variants: [
+          "Здесь множество старинных храмов, памятников архитектуры и религиозных объектов.",
+          "Озеленение городов – система комплексных мер, позволяющих создать гармоничные условия для отдыха и жизни граждан.",
+          "Роскошные города-сады фигурировали и в произведениях писателей-фантастов.",
+          "В большинстве крупных городов мира определены основные факторы экологического риска для здоровья населения.",
+          "Во многих крупнейших городах планеты - мегаполисах - число жителей приближается к 15 миллионам человек."
+        ],
+        correct: "Здесь множество старинных храмов, памятников архитектуры и религиозных объектов.",
+        explanation: "Слово «здесь» (где?) — наречие места."
+      },
+      {
+        id: 77,
+        question: "Мы рады пригласить Вас ...",
+        variants: [
+          "в нашу новую квартиру.",
+          "на нашу новую квартиру.",
+          "за нашу новую квартиру.",
+          "благодаря нашей новой квартире.",
+          "ради нашей новой квартиры"
+        ],
+        correct: "в нашу новую квартиру.",
+        explanation: "При обозначении направления внутрь помещения употребляется предлог «в» с винительным падежом: пригласить в нашу новую квартиру."
+      },
+      {
+        id: 78,
+        question: "Обязательно ... нашему менеджеру завтра.",
+        variants: ["позвоните", "звоните", "не забудете звонить", "пожалуйста звоните", "Звонить"],
+        correct: "позвоните",
+        explanation: "Для обозначения однократного будущего действия («завтра») используется форма повелительного наклонения совершенного вида: позвоните."
+      },
+      {
+        id: 79,
+        question: "Найдите существительное в родительном падеже.",
+        variants: ["Яблока", "Годом", "Семьей", "Студенту", "Мачеху"],
+        correct: "Яблока",
+        explanation: "«Нет (чего?) яблока» — форма родительного падежа."
+      },
+      {
+        id: 80,
+        question: "Найдите прилагательное в родительном падеже.",
+        variants: ["Молодого", "Реальный", "Виртуальным", "Разведённый", "Старом"],
+        correct: "Молодого",
+        explanation: "«Нет (какого?) молодого» — прилагательное в родительном падеже."
+      },
+      {
+        id: 81,
+        question: "Определите предложение, в котором подлежащее выражено местоимением.",
+        variants: [
+          "Она - для меня самый близкий человек",
+          "Оле́г – о́чень серьёзный студе́нт",
+          "Актриса Евдокия Германова способна на разные, самые непредсказуемые поступки",
+          "Па́па пи́шет письмо́",
+          "Мне было три года, когда родители разошлись"
+        ],
+        correct: "Она - для меня самый близкий человек",
+        explanation: "Подлежащее «она» (кто?) выражено личным местоимением."
+      },
+      {
+        id: 82,
+        question: "Определите предложение, в котором сказуемое выражено существительным.",
+        variants: [
+          "Оле́г – о́чень серьёзный студе́нт",
+          "Она стала для меня самым близким человеком",
+          "Я хочу познакомить вас со своей семьей",
+          "Актриса Евдокия Германова способна на разные, самые непредсказуемые поступки",
+          "Па́па пи́шет письмо́"
+        ],
+        correct: "Оле́г – о́чень серьёзный студе́нт",
+        explanation: "В предложении «Олег – очень серьёзный студент» сказуемое «студент» выражено именем существительным (ставится тире)."
+      },
+      {
+        id: 83,
+        question: "К оценочным интенциям относятся:",
+        variants: ["одобрять, осуждать.", "высказывать желания.", "хвалить, упрекать.", "оправдывать, обвинять.", "все ответы верны."],
+        correct: "одобрять, осуждать.",
+        explanation: "По ключу теста к оценочным интенциям относятся «одобрять, осуждать»."
+      },
+      {
+        id: 84,
+        question: "Тема определяется следующими способами:",
+        variants: ["по заглавию текста", "по заключению текста", "по ключевым эпизодам", "по предисловию текста", "все ответы верны"],
+        correct: "по заглавию текста",
+        explanation: "Наиболее прямой способ определения темы текста — по его заглавию."
+      },
+      {
+        id: 85,
+        question: "Найдите предложение с придаточным места.",
+        variants: [
+          "Мой дом везде, где есть небесный свод.",
+          "Умолк аул, где беззаботно недавно слушали певца..",
+          "Том знал, где находятся сокровища.",
+          "Бизнесмен знает, куда потратить деньги",
+          "Стало ясно, откуда ветер дует"
+        ],
+        correct: "Мой дом везде, где есть небесный свод.",
+        explanation: "«Везде (где именно?) где есть небесный свод» — придаточное места."
+      },
+      {
+        id: 86,
+        question: "К какому виду относится придаточное в предложении. Чтобы озарять светом других, нужно носить солнце в себе.",
+        variants: ["придаточное цели", "придаточное причины", "придаточное времени", "придаточное условия", "придаточное уступки"],
+        correct: "придаточное цели",
+        explanation: "Придаточное с союзом «чтобы» отвечает на вопрос «зачем? с какой целью?» — это придаточное цели."
+      },
+      {
+        id: 87,
+        question: "К какому виду относится придаточное в предложении. Полина рассердилась (несмотря на что?), хотя не привыкла демонстрировать свои чувства на людях.",
+        variants: ["придаточное уступки", "придаточное причины", "придаточное времени", "придаточное условия", "придаточное цели"],
+        correct: "придаточное уступки",
+        explanation: "Вопрос «несмотря на что?» и союз «хотя» указывают на придаточное уступки."
+      },
+      {
+        id: 88,
+        question: "Найдите предложение с придаточным причины.",
+        variants: [
+          "Чичиков только улыбался, подлетывая слегка на своей кожаной подушке, потому что любил быструю езду",
+          "Зная его характер, я не удивился его поступку",
+          "Детство бывает счастливым, если ребенок окружен заботой и любовью.",
+          "Звездное небо, как гигантская чаша, опрокинулось надо мной.",
+          "Стало мне вдруг хорошо на душе, как будто детство мое вернулось."
+        ],
+        correct: "Чичиков только улыбался, подлетывая слегка на своей кожаной подушке, потому что любил быструю езду",
+        explanation: "Придаточное с союзом «потому что» отвечает на вопрос «почему?» — это придаточное причины."
+      },
+      {
+        id: 89,
+        question: "Найдите правильный вариант числительного в родительном падеже.",
+        variants: ["Пятисот семи рублей", "Пятьсот семь рублей", "Пятистам семи рублям", "Пятистах семи рублях", "Пятьюстами семью рублями"],
+        correct: "Пятисот семи рублей",
+        explanation: "В родительном падеже («нет чего?») склоняются обе части составного числительного: пятисот семи рублей."
+      },
+      {
+        id: 90,
+        question: "В каком варианте правильно указаны все цифры, на месте которых в предложении должны стоять запятые. Желудки с двумя самостоятельными отделами (1) в каждом из которых (2) выделяется (3) особый желудочный сок (4) отличают кашалотов от других китов.",
+        variants: ["1,4", "2,3", "1,3", "2", "2,4"],
+        correct: "1,4",
+        explanation: "Придаточная часть «в каждом из которых выделяется особый желудочный сок» стоит внутри главного предложения и выделяется запятыми (1) и (4)."
+      },
+      {
+        id: 91,
+        question: "В каком варианте правильно указаны все цифры, на месте которых в предложении должны стоять запятые. Роман (1) стержнем (2) которого (3) является любовная история Маши Мироновой и Петра Гринёва (4) стал подлинно историческим произведением.",
+        variants: ["1,4", "2,3", "1,3", "2", "2,4"],
+        correct: "1,4",
+        explanation: "Придаточная часть «стержнем которого является...» выделяется запятыми с двух сторон — (1) и (4)."
+      },
+      {
+        id: 92,
+        question: "Какое утверждение является неверным. Однородные члены предложения …",
+        variants: [
+          "могут быть разными членами предложения",
+          "соединяются между собой сочинительными союзами",
+          "могут быть распространенными",
+          "всегда выражаются одной частью речи.",
+          "отвечают на один и тот же вопрос и относятся к одному и тому же слову"
+        ],
+        correct: "могут быть разными членами предложения",
+        explanation: "Однородные члены предложения всегда являются одинаковыми членами предложения, поэтому утверждение «могут быть разными членами» неверно."
+      },
+      {
+        id: 93,
+        question: "Какую синтаксическую функцию выполняют однородные члены в предложении. Дни стояли пасмурные, дождливые, однако теплые.",
+        variants: ["однородные определения", "однородные сказуемые", "однородные подлежащие", "однородные обстоятельства", "однородные дополнения"],
+        correct: "однородные определения",
+        explanation: "«Пасмурные, дождливые, теплые» (дни какие?) — однородные определения."
+      },
+      {
+        id: 94,
+        question: "Какую синтаксическую функцию выполняют однородные члены в предложении. Грин населил свои книги племенем смелых, простодушных, как дети, гордых, самоотверженных и добрых людей.",
+        variants: ["однородные определения", "однородные сказуемые", "однородные подлежащие", "однородные обстоятельства", "однородные дополнения"],
+        correct: "однородные определения",
+        explanation: "«Смелых, простодушных, гордых, самоотверженных, добрых» (людей каких?) — однородные определения."
+      },
+      {
+        id: 95,
+        question: "Укажите предложение, в котором следует поставить запятую перед союзом «И».",
+        variants: [
+          "Выплыл месяц_и хребты гор заблестели каменной чешуей.",
+          "Через некоторое время щелкнула зажигалка_и зажглась.",
+          "День угасал_и разгонял жителей леса по норам.",
+          "Кое-где по стенкам сочилась вода_и слегка поблескивала в лучах солнца.",
+          "В голубом небе плывут облака_и отражаются в морской глади."
+        ],
+        correct: "Выплыл месяц_и хребты гор заблестели каменной чешуей.",
+        explanation: "В предложении две грамматические основы («месяц выплыл» и «хребты заблестели»), поэтому перед «и» ставится запятая."
+      },
+      {
+        id: 96,
+        question: "В каком варианте ответа правильно указаны и объяснены все запятые. Он (1) сломя голову (2) помчался к реке (3) стараясь успеть к отплытию парохода.",
+        variants: [
+          "3 — выделяются деепричастные обороты",
+          "1, 2 — выделяется деепричастный оборот",
+          "1, 2, 3 — выделяются деепричастные обороты",
+          "в предложении нет запятых",
+          "1, 3 — выделяются деепричастные обороты"
+        ],
+        correct: "3 — выделяются деепричастные обороты",
+        explanation: "Фразеологизм «сломя голову» не обособляется, а запятая (3) выделяет деепричастный оборот «стараясь успеть к отплытию парохода»."
+      },
+      {
+        id: 97,
+        question: "На какие вопросы отвечают придаточные изъяснительные.",
+        variants: ["падежные вопросы", "вопросы определения", "вопросы определения (2)", "вопросы обстоятельства", "вопросы глаголов совершенного и несовершенного вида"],
+        correct: "падежные вопросы",
+        explanation: "Придаточные изъяснительные отвечают на падежные вопросы (кого? чего? о чём? и т. д.)."
+      },
+      {
+        id: 98,
+        question: "Как присоединяется придаточное изъяснительное к главному.",
+        variants: [
+          "с помощью союзов, союзных слов, частицы ли",
+          "с помощью частицы ли",
+          "с помощью союзов",
+          "с помощью союзных слов",
+          "с помощью союза если и частицы бы"
+        ],
+        correct: "с помощью союзов, союзных слов, частицы ли",
+        explanation: "Изъяснительные придаточные присоединяются к главному предложению союзами (что, чтобы), союзными словами (кто, что, где) и частицей «ли»."
+      },
+      {
+        id: 99,
+        question: "Укажите ЛОЖНОЕ высказывание относительно изъяснительного придаточного в составе СПП.",
+        variants: [
+          "без изъяснительного придаточного главная часть не теряет смысл",
+          "изъяснительные придаточные относятся к членам главного предложения со значением речи, мысли, чувства, состояния",
+          "изъяснительное придаточное не может присоединяться с помощью союзных слов",
+          "изъяснительное придаточное относится только к глаголам",
+          "изъяснительное придаточное отвечает на вопросы косвенных падежей"
+        ],
+        correct: "без изъяснительного придаточного главная часть не теряет смысл",
+        explanation: "Без изъяснительного придаточного главная часть остаётся смыслово незавершённой (например: «Я сказал...»)."
+      },
+      {
+        id: 100,
+        question: "Определите тип предложения. В комнаты ворвался упоительный свежий ветер, который принёс запах сырой травы и мокрых елей.",
+        variants: [
+          "сложноподчинённое предложение",
+          "сложносочинённое предложение",
+          "простое предложение с однородными членами",
+          "бессоюзное сложное предложение",
+          "простое предложение с обособленным определением"
+        ],
+        correct: "сложноподчинённое предложение",
+        explanation: "Это сложноподчинённое предложение (СПП), в котором части связаны союзным словом «который»."
+      },
+      {
+        id: 101,
+        question: "Установите, при помощи какого средства языка 2-е предложение связано с первым: «Аудитория – определенное количество людей, объединенных интересом к какому-либо изданию (печатному или электронному). Она может быть: массовой; анонимной; рассредоточенной в пространстве; динамичной, меняющейся; стихийной»:",
+        variants: ["местоименная замена", "лексический повтор", "синонимическая связь", "указательное местоимение", "примыкание"],
+        correct: "местоименная замена",
+        explanation: "Существительное «аудитория» из первого предложения во втором заменено личным местоимением «она» (местоименная замена)."
+      },
+      {
+        id: 102,
+        question: "Укажите значение фразеологизма «троянский конь»:",
+        variants: ["скрытая ловушка", "открытая опасность", "необходимость прятаться", "желание мечтать", "уважение к старшим"],
+        correct: "скрытая ловушка",
+        explanation: "«Троянский конь» означает скрытую опасность или коварную ловушку."
+      },
+      {
+        id: 103,
+        question: "Укажите узкоспециальные термины:",
+        variants: [
+          "медиа, газетная полоса, столбцы",
+          "процесс, прогресс, эксперимент.",
+          "материя, проблема, функция.",
+          "метод, объект, предмет.",
+          "актуальность, новизна, теоретическая значимость."
+        ],
+        correct: "медиа, газетная полоса, столбцы",
+        explanation: "Эти слова являются узкоспециальными терминами журналистики и издательского дела."
+      },
+      {
+        id: 104,
+        question: "Укажите экономические термины:",
+        variants: ["банк, чек, карточка", "банка, варенье, заготовка", "магазин, чек, оплата, продукты", "платежка, зачетка, пара", "все варианты верны"],
+        correct: "банк, чек, карточка",
+        explanation: "«Банк, чек, карточка» относятся к финансово-экономическим понятиям."
+      },
+      {
+        id: 105,
+        question: "Подберите фразеологизм, отражающий значение «дальнее, сомнительное родство»:",
+        variants: ["седьмая вода на киселе", "троянский конь", "бежать сломя голову", "в мгновение ока", "манна небесная"],
+        correct: "седьмая вода на киселе",
+        explanation: "Фразеологизм «седьмая вода на киселе» обозначает очень дальнее или сомнительное родство."
+      },
+      {
+        id: 106,
+        question: "Как называется изменение глаголов по временам, числам, лицам, родам?",
+        variants: ["спряжение", "склонение", "изменение", "определение", "дополнение"],
+        correct: "спряжение",
+        explanation: "Изменение глаголов по временам, лицам, числам и родам называется спряжением."
+      },
+      {
+        id: 107,
+        question: "Допишите окончания: «Профессионал осознает свою зависимость (в хорошем смысле) от общественных потребност... и от интерес... аудитории»:",
+        variants: ["...ей, ...ов", "...их, ...ы", "...и, ...ы", "...ую, ...ие", "...ия, ...ов"],
+        correct: "...ей, ...ов",
+        explanation: "Родительный падеж множественного числа: от потребностей, от интересов."
+      },
+      {
+        id: 108,
+        question: "Подберите к выделенному слову синоним: привести необходимые аргументы:",
+        variants: ["доказательства", "ресурсы", "средства", "тенденции", "условия"],
+        correct: "доказательства",
+        explanation: "Синоним к слову «аргументы» — «доказательства»."
+      },
+      {
+        id: 109,
+        question: "Закончите утверждение: «Слова, противоположные по своему лексическому значению – это …»:",
+        variants: ["антонимы", "синонимы", "омонимы", "паронимы", "архаизмы"],
+        correct: "антонимы",
+        explanation: "Слова с противоположным лексическим значением называются антонимами."
+      },
+      {
+        id: 110,
+        question: "Определите словосочетание, которое указывает на предмет и его признак:",
+        variants: ["древняя книга", "читать книгу", "произносить вслух", "увлекаться книгой", "отчаянно мечтать"],
+        correct: "древняя книга",
+        explanation: "«Древняя книга» обозначает предмет («книга») и его признак («древняя»)."
+      },
+      {
+        id: 111,
+        question: "Укажите существительные в родительном падеже:",
+        variants: [
+          "журнала, газеты, компьютера, журналистики",
+          "журнал, газета, компьютер, журналистика",
+          "журналом, газетой, компьютером, журналистикой",
+          "журналу, газете, компьютеру, журналистике",
+          "о журнале, о газете, о компьютере, о журналистике"
+        ],
+        correct: "журнала, газеты, компьютера, журналистики",
+        explanation: "Все слова отвечают на вопрос родительного падежа «нет кого? чего?»."
+      },
+      {
+        id: 112,
+        question: "Закончите фразу: «Если высказывание имеет тезис, доказательство тезиса и выводы, то это...»:",
+        variants: ["рассуждение", "описание", "повествование", "тезис", "поэма"],
+        correct: "рассуждение",
+        explanation: "Рассуждение строится по схеме: тезис — доказательства — вывод."
+      },
+      {
+        id: 113,
+        question: "Закончите фразу: «Если в высказывании отражается последовательность происходящих событий (начало, развитие, конец), то это …»:",
+        variants: ["повествование", "доказательство", "размышление", "объяснение", "описание"],
+        correct: "повествование",
+        explanation: "Повествование передаёт последовательность событий во времени (начало, развитие, конец)."
+      },
+      {
+        id: 114,
+        question: "Что изучает орфография?",
+        variants: [
+          "правильное написание слов",
+          "правила расстановки знаков препинания",
+          "части речи",
+          "звуки и буквы",
+          "правила произношения слов"
+        ],
+        correct: "правильное написание слов",
+        explanation: "Орфография изучает правила правильного написания слов."
+      },
+      {
+        id: 115,
+        question: "Закончите фразу: «Если в высказывании дается характеристика, целостный образ чего-либо, то это …»:",
+        variants: ["описание", "размышление", "повествование", "рассуждение", "доказательство"],
+        correct: "описание",
+        explanation: "Описание передаёт признаки и целостный образ предмета, явления или лица."
+      },
+      {
+        id: 116,
+        question: "Что такое фразеологизм?",
+        variants: ["совокупность устойчивых сочетаний", "звуки речи", "свободные словосочетания", "члены предложения", "части речи"],
+        correct: "совокупность устойчивых сочетаний",
+        explanation: "Фразеологизм — это устойчивое сочетание слов с единым переносным значением."
+      },
+      {
+        id: 117,
+        question: "Определите словосочетание, которое указывает на действие и предмет:",
+        variants: ["увлекаться стихами", "древняя история", "передовая статья", "думать вслух", "смеяться громко"],
+        correct: "увлекаться стихами",
+        explanation: "«Увлекаться» (действие) + «стихами» (предмет, на который оно направлено)."
+      },
+      {
+        id: 118,
+        question: "Закончите утверждение: «Термины относятся к ...»:",
+        variants: ["узкоспециальной лексике", "эмоциональной лексике", "жаргонной лексике", "разговорной лексике", "диалектной лексике"],
+        correct: "узкоспециальной лексике",
+        explanation: "Термины относятся к узкоспециальной лексике, характерной для конкретной науки или профессии."
+      },
+      {
+        id: 119,
+        question: "Укажите словосочетание с именем прилагательным в творительном падеже:",
+        variants: ["цифровым форматом", "электронная коммуникация", "любые границы", "особой среды", "о разнообразной лексике"],
+        correct: "цифровым форматом",
+        explanation: "«(Кем? чем?) цифровым форматом» — творительный падеж."
+      },
+      {
+        id: 120,
+        question: "Укажите словосочетание с именем прилагательным в родительном падеже:",
+        variants: ["коммуникативной среды", "о цифровом формате", "любыми границами", "особую среду", "разнообразная лексика"],
+        correct: "коммуникативной среды",
+        explanation: "«(Нет кого? чего?) коммуникативной среды» — родительный падеж."
+      },
+      {
+        id: 121,
+        question: "Укажите словосочетание с именем прилагательным в винительном падеже:",
+        variants: ["текстовую форму", "текстовой формой", "отекстовой форме", "текстовой форме", "текстовая форма"],
+        correct: "текстовую форму",
+        explanation: "«(Вижу кого? что?) текстовую форму» — винительный падеж."
+      },
+      {
+        id: 122,
+        question: "Укажите словосочетание с именем прилагательным в дательном падеже:",
+        variants: ["коммуникативной среде", "коммуникативной среды", "коммуникативной средой", "о коммуникативной среде", "коммуникативная среда"],
+        correct: "коммуникативной среде",
+        explanation: "«(Дать кому? чему?) коммуникативной среде» — дательный падеж."
+      },
+      {
+        id: 123,
+        question: "Допишите окончание: «В журналистику молодежь привлекает статус свободного художника, шанс прославится и репутация, дающ... право на легальное вольнодумство»:",
+        variants: ["...ая", "...ий", "...ое", "...ый", "...им"],
+        correct: "...ая",
+        explanation: "Причастие согласуется со словом «репутация» (женский род, именительный падеж): дающая."
+      },
+      {
+        id: 124,
+        question: "Вставьте нужный предлог в предложение: «После занятий мы часто гуляем в парке … университета»:",
+        variants: ["возле", "рядом", "перед", "для", "в силу"],
+        correct: "возле",
+        explanation: "Предлог «возле» управляет родительным падежом: возле (чего?) университета."
+      },
+      {
+        id: 125,
+        question: "Укажите ряд терминов журналистики:",
+        variants: [
+          "рейтинг, тираж, «черный PR», медиахолдинг, бэкграунд",
+          "дом, машина, книга, человек, дерево, хороший, новый, я, восемь",
+          "смелость, дерево, небо, стол, часы, сто, легко, улица, он",
+          "вещица, грязища, ерунда, молодчина, работяга, раздевалка, торгаш",
+          "бабки, клевый, сачковать, балдеть, кайфовать, бухать, папик"
+        ],
+        correct: "рейтинг, тираж, «черный PR», медиахолдинг, бэкграунд",
+        explanation: "Все слова в этом ряду являются профессиональными терминами журналистики и медиа."
+      },
+      {
+        id: 126,
+        question: "Укажите ряд юридических терминов:",
+        variants: [
+          "физическое лицо, акт, адвокатура, презумпция невиновности",
+          "гиперболические функции, фигурные числа, мантисса, медиана",
+          "вещица, грязища, ерунда, молодчина, работяга, раздевалка, торгаш",
+          "бабки, клевый, сачковать, балдеть, кайфовать, бухать, папик",
+          "фотосинтез, сколопендра, чечевица, вакцина, клон, мутация"
+        ],
+        correct: "физическое лицо, акт, адвокатура, презумпция невиновности",
+        explanation: "Этот ряд состоит исключительно из юридических терминов."
+      },
+      {
+        id: 127,
+        question: "Укажите ряд экономических терминов:",
+        variants: [
+          "валовая продукция, сальдо, валютный коридор, спот-рынок",
+          "гиперболические функции, фигурные числа, мантисса, медиана",
+          "физическое лицо, необходимая оборона, мародерство, доктринальное толкование",
+          "бабки, клевый, сачковать, балдеть, кайфовать, бухать, папик",
+          "фотосинтез, сколопендра, чечевица, вакцина, клон, мутация"
+        ],
+        correct: "валовая продукция, сальдо, валютный коридор, спот-рынок",
+        explanation: "В этом ряду собраны термины экономики и финансов."
+      },
+      {
+        id: 128,
+        question: "Какие прилагательные не склоняются по падежам?",
+        variants: ["краткие", "относительные", "сложные", "качественные", "притяжательные"],
+        correct: "краткие",
+        explanation: "Краткие прилагательные не склоняются по падежам, а изменяются только по родам и числам."
+      },
+      {
+        id: 129,
+        question: "Определите, к какой части речи относится выделенное слово: «Влияние технологического фактора приводит к тому, что в журналистике постепенно исчезают аналитические жанры, они сменяются упрощенными информационными с последующим сокращением языковых средств «живого великорусского языка»:",
+        variants: ["причастие", "местоимение", "имя числительное", "имя прилагательное", "деепричастие"],
+        correct: "причастие",
+        explanation: "Выделенное в предложении слово «упрощенными» является страдательным причастием."
+      },
+      {
+        id: 130,
+        question: "Закончите определение: «Тема текста – …»:",
+        variants: [
+          "это название предмета или явления, которое рассматривается в тексте.",
+          "это часть общей темы, выраженная в одном или нескольких предложениях, объединенных по смыслу.",
+          "это сложное синтаксическое целое (абзац).",
+          "это неизвестная, новая информация текста, которую необходимо узнать, передать.",
+          "это задача общения, которую ставит автор перед читателем и для осуществления которой создается текст."
+        ],
+        correct: "это название предмета или явления, которое рассматривается в тексте.",
+        explanation: "Тема текста обозначает предмет или явление, рассматриваемое в тексте."
+      },
+      {
+        id: 131,
+        question: "Укажите вид подчинительной связи, при которой зависимое слово ставится в том же роде, числе и падеже, что и главное:",
+        variants: ["согласование", "примыкание", "управление", "подчинение", "сочинение"],
+        correct: "согласование",
+        explanation: "При согласовании зависимое слово ставится в том же роде, числе и падеже, что и главное."
+      },
+      {
+        id: 132,
+        question: "Закончите определение: «Язык – это...»:",
+        variants: [
+          "система знаков и символов, отражающая цивилизационный опыт человечества.",
+          "сознательная, целенаправленная деятельность педагогов и учащихся.",
+          "идеальный или реальный предмет сознательного или безсознательного стремления субъекта.",
+          "подлежащее, семантическая категория со значением производителя действия или носителя состояния.",
+          "социально-историческая категория, которая обозначает язык, являющийся средством письменного и устного общения науки."
+        ],
+        correct: "система знаков и символов, отражающая цивилизационный опыт человечества.",
+        explanation: "Язык — это система знаков и символов, отражающая цивилизационный опыт человечества."
+      },
+      {
+        id: 133,
+        question: "Найдите словосочетание с наречием времени:",
+        variants: ["долго идти", "спускаться вниз", "небрежно писать", "ярко светить", "смотреть вперед"],
+        correct: "долго идти",
+        explanation: "«Долго» (как долго?) — наречие времени."
+      },
+      {
+        id: 134,
+        question: "Укажите пару наречий:",
+        variants: ["дорого - дёшево", "добро - зло", "светлый - тёмный", "дом - улица", "жить - существовать"],
+        correct: "дорого - дёшево",
+        explanation: "«Дорого — дёшево» (как?) — пара наречий-антонимов."
+      },
+      {
+        id: 135,
+        question: "Определите верно указанные синонимы:",
+        variants: ["гигант – великан", "жажда – увлечение", "благородный – спокойный", "форсировать – свергать", "робкий – скупой"],
+        correct: "гигант – великан",
+        explanation: "«Гигант» и «великан» — синонимы (близкие по значению слова)."
+      },
+      {
+        id: 136,
+        question: "В каком словосочетании требуется предлог «через»:",
+        variants: ["пройти ... улицу", "идти ... дороге", "войти ... помещение", "подойдите ... дому", "войти ... троллейбус"],
+        correct: "пройти ... улицу",
+        explanation: "Правильное словосочетание с предлогом «через»: пройти через улицу."
+      },
+      {
+        id: 137,
+        question: "Укажите аббревиатуру женского рода:",
+        variants: ["ООН", "КазНУ", "ЧП", "СНГ", "МИД"],
+        correct: "ООН",
+        explanation: "ООН — Организация Объединённых Наций; опорное слово «организация» женского рода."
+      },
+      {
+        id: 138,
+        question: "В каком слове есть непроизносимый согласный?",
+        variants: ["чес?ный", "опас?ный", "чудес?ный", "прекрас?ный", "интерес?ный"],
+        correct: "чес?ный",
+        explanation: "В слове «честный» пишется непроизносимая согласная Т (проверочное слово — «честь»)."
+      },
+      {
+        id: 139,
+        question: "Выберите нужный глагол: «Культура дискуссии ....... также в готовности выслушать собеседника, не перебивая, в признании его права на собственное мнение»:",
+        variants: ["состоит", "является", "называется", "делится", "представляет собой"],
+        correct: "состоит",
+        explanation: "Правильное управление: «состоит в (чём?) готовности»."
+      },
+      {
+        id: 140,
+        question: "Выберите нужный глагол: «Потепление климата ....... на рождаемость, к такому выводу пришли ученые Чикагского и Бостонского университетов»:",
+        variants: ["влияет", "различается", "связана", "является", "составляет"],
+        correct: "влияет",
+        explanation: "Правильное сочетание по смыслу и управлению: «влияет на (что?) рождаемость»."
+      },
+      {
+        id: 141,
+        question: "Выберите нужный глагол: «Нравственность ......... ценностное отношение человека не только к другим, но и к себе, чувство собственного достоинства, самоуважения, осознание себя как личности»:",
+        variants: ["предполагает", "состоит", "разделяем", "делится", "называется"],
+        correct: "предполагает",
+        explanation: "«Нравственность предполагает (что?) ценностное отношение» — верно сочетается с винительным падежом."
+      },
+      {
+        id: 142,
+        question: "Определите предложение с наречием:",
+        variants: [
+          "Вчера закончился второй семестр.",
+          "В воскресенье занятий нет.",
+          "В субботу пройдет первый экзамен.",
+          "Нужно быть в университете.",
+          "В аудитории студенты обсуждают новый проект."
+        ],
+        correct: "Вчера закончился второй семестр.",
+        explanation: "Слово «вчера» (когда?) — наречие времени."
+      },
+      {
+        id: 143,
+        question: "Закончите предложение: «Мы говорили о ...»",
+        variants: ["новом хобби", "новое хобби", "новому хобби", "новым хобби", "нового хобби"],
+        correct: "новом хобби",
+        explanation: "«О (чём?) новом хобби» — предложный падеж; слово «хобби» не склоняется (средний род)."
+      },
+      {
+        id: 144,
+        question: "Закончите утверждение: «План в форме законченных предложений называется…»:",
+        variants: ["тезисным", "вопросным", "назывным", "продуктивным", "информативным"],
+        correct: "тезисным",
+        explanation: "План, составленный из законченных повествовательных предложений, называется тезисным."
+      },
+      {
+        id: 145,
+        question: "Закончите утверждение: «План в форме номинативных предложений называется…»:",
+        variants: ["назывным", "тезисным", "вопросным", "репродуктивным", "информативным"],
+        correct: "назывным",
+        explanation: "План в форме назывных (номинативных) предложений называется назывным."
+      },
+      {
+        id: 146,
+        question: "Закончите утверждение: «Дословная выдержка из какого-л. текста, сочинения или дословно приводимые чьи-либо слова – это …»:",
+        variants: ["цитата", "тезисы", "аннотация", "реферат", "рецензия"],
+        correct: "цитата",
+        explanation: "Дословная выдержка из текста или высказывания называется цитатой."
+      },
+      {
+        id: 147,
+        question: "Найдите простое предложение:",
+        variants: [
+          "В этом же углу располагались стол, лавки.",
+          "Мы шли и говорили, что самое безмолвное время суток на земле всегда бывает перед рассветом.",
+          "Офицер, ехавший верхом, натянул поводья, остановился на секунду и обернулся, чтобы попрощаться.",
+          "Он сел у окна, в котором виднелся холодный красный закат.",
+          "Отъехав от берега, я опустил вёсла, и меня понесло по течению."
+        ],
+        correct: "В этом же углу располагались стол, лавки.",
+        explanation: "Это простое предложение с одной грамматической основой и однородными подлежащими («стол, лавки располагались»)."
+      },
+      {
+        id: 148,
+        question: "Укажите определение понятия «автограф»:",
+        variants: [
+          "собственноручная надпись или подпись",
+          "установление диагноза",
+          "второе имя, вымышленное",
+          "автор музыкальных произведений",
+          "календарная дата"
+        ],
+        correct: "собственноручная надпись или подпись",
+        explanation: "Автограф — это собственноручная надпись или подпись."
+      },
+      {
+        id: 149,
+        question: "Укажите правильную последовательность падежей:",
+        variants: [
+          "И.п., Р.п., Д.п., В.п., Т.п., П.п.",
+          "В.п., Р.п., И.п., Д.п., Т.п., П.п.",
+          "П.п., Т.п., Д.п., В.п., Р.п., И.п.",
+          "Д.п., И.п., Р.п., В.п., Т.п., П.п.",
+          "П.п., Р.п., Д.п., В.п., Т.п., И.п."
+        ],
+        correct: "И.п., Р.п., Д.п., В.п., Т.п., П.п.",
+        explanation: "Правильный порядок падежей в русском языке: Именительный, Родительный, Дательный, Винительный, Творительный, Предложный."
+      },
+      {
+        id: 150,
+        question: "В каком падеже стоит существительное «университет» в словосочетании «горжусь университетом»?",
+        variants: ["в творительном падеже", "в дательном падеже", "в предложном падеже", "в именительном падеже", "в родительном падеже"],
+        correct: "в творительном падеже",
+        explanation: "«Горжусь (кем? чем?) университетом» — творительный падеж."
+      },
+      {
+        id: 151,
+        question: "Какая видовая пара соответствует следующим глаголам: привыкать, резать, съесть, спрашивать",
+        variants: [
+          "привыкнуть, нарезать, есть, спросить",
+          "привыкнуть, нарезать, съедать, опрашивать",
+          "свыкнуться, порезатья, есть, отпроситься",
+          "привыкаешь, режешь, ешь, спрашиваешь",
+          "все варианты правильные"
+        ],
+        correct: "привыкнуть, нарезать, есть, спросить",
+        explanation: "Верные видовые пары: привыкать — привыкнуть, резать — нарезать, съесть — есть, спрашивать — спросить."
+      }
+    ];
+
+    // =========================================================================
+    // 2. STORAGE KEYS & STATE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEYS = {
+      MASTERED: 'rus151_mastered_ids_v1',
+      MISSED_QUEUE: 'rus151_missed_queue_v1',
+      HISTORY: 'rus151_history_v1',
+      SESSION: 'rus151_active_session_v1',
+      THEME: 'rus151_theme_v1'
+    };
+
+    const SESSION_SIZE = 25;
+    const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+    let state = {
+      masteredIds: [],
+      missedQueue: [],
+      history: [],
+      session: null,
+      theme: 'light'
+    };
+
+    let pendingConfirmCallback = null;
+
+    function safeGetJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        return JSON.parse(raw);
+      } catch (err) {
+        console.warn('Storage read error for', key, err);
+        return fallback;
+      }
+    }
+
+    function safeSetJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (err) {
+        console.warn('Storage write error for', key, err);
+      }
+    }
+
+    function loadPersistedState() {
+      state.masteredIds = safeGetJSON(STORAGE_KEYS.MASTERED, []);
+      state.missedQueue = safeGetJSON(STORAGE_KEYS.MISSED_QUEUE, []);
+      state.history = safeGetJSON(STORAGE_KEYS.HISTORY, []);
+      state.session = safeGetJSON(STORAGE_KEYS.SESSION, null);
+      state.theme = localStorage.getItem(STORAGE_KEYS.THEME) || 'light';
+      applyTheme(state.theme);
+    }
+
+    function persistAll() {
+      safeSetJSON(STORAGE_KEYS.MASTERED, state.masteredIds);
+      safeSetJSON(STORAGE_KEYS.MISSED_QUEUE, state.missedQueue);
+      safeSetJSON(STORAGE_KEYS.HISTORY, state.history);
+      safeSetJSON(STORAGE_KEYS.SESSION, state.session);
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      const root = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      if (theme === 'dark') {
+        root.classList.add('dark');
+        if (icon) icon.textContent = '☀️';
+      } else {
+        root.classList.remove('dark');
+        if (icon) icon.textContent = '🌙';
+      }
+      try {
+        localStorage.setItem(STORAGE_KEYS.THEME, theme);
+      } catch (_) {}
+    }
+
+    function showToast(message) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 3. SHUFFLING & 25-QUESTION SAMPLING ENGINE
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getQuestionById(id) {
+      return QUESTIONS_BANK.find((q) => q.id === id) || null;
+    }
+
+    function buildSessionQuestions(mode = 'standard', explicitIds = null) {
+      const masteredSet = new Set(state.masteredIds);
+      const selectedIds = [];
+      const selectedSet = new Set();
+      const prioritySet = new Set();
+
+      function addId(id, isPriority = false) {
+        if (selectedIds.length >= SESSION_SIZE) return;
+        if (!selectedSet.has(id) && getQuestionById(id)) {
+          selectedSet.add(id);
+          selectedIds.push(id);
+          if (isPriority) prioritySet.add(id);
+        }
+      }
+
+      if (Array.isArray(explicitIds) && explicitIds.length > 0) {
+        explicitIds.slice(0, SESSION_SIZE).forEach((id) => addId(id, true));
+      } else if (mode === 'mistakes') {
+        shuffleArray(state.missedQueue).forEach((id) => addId(id, true));
+        const unmastered = shuffleArray(QUESTIONS_BANK.filter((q) => !masteredSet.has(q.id)).map((q) => q.id));
+        unmastered.forEach((id) => addId(id, false));
+        if (selectedIds.length < SESSION_SIZE) {
+          const rest = shuffleArray(QUESTIONS_BANK.map((q) => q.id));
+          rest.forEach((id) => addId(id, false));
+        }
+      } else {
+        // Prioritize missed queue first
+        shuffleArray(state.missedQueue).forEach((id) => addId(id, true));
+
+        // Sample evenly across 5 buckets (~30 questions each) across the 151-question bank
+        const unmastered = QUESTIONS_BANK.filter((q) => !masteredSet.has(q.id) && !selectedSet.has(q.id));
+        const bucketCount = 5;
+        const buckets = Array.from({ length: bucketCount }, () => []);
+        unmastered.forEach((q) => {
+          const idx = Math.min(bucketCount - 1, Math.floor((q.id - 1) / 30));
+          buckets[idx].push(q.id);
+        });
+        buckets.forEach((b, idx) => {
+          buckets[idx] = shuffleArray(b);
+        });
+
+        let addedInRound = true;
+        while (selectedIds.length < SESSION_SIZE && addedInRound) {
+          addedInRound = false;
+          for (let b = 0; b < bucketCount && selectedIds.length < SESSION_SIZE; b++) {
+            if (buckets[b].length > 0) {
+              addId(buckets[b].shift(), false);
+              addedInRound = true;
+            }
+          }
+        }
+
+        if (selectedIds.length < SESSION_SIZE) {
+          const remaining = shuffleArray(QUESTIONS_BANK.map((q) => q.id).filter((id) => !selectedSet.has(id)));
+          remaining.forEach((id) => addId(id, false));
+        }
+      }
+
+      const items = selectedIds.map((qId) => {
+        const bankQ = getQuestionById(qId);
+        return {
+          questionId: qId,
+          shuffledVariants: shuffleArray(bankQ.variants),
+          isPriority: prioritySet.has(qId),
+          userAnswer: null,
+          isCorrect: null
+        };
+      });
+
+      return {
+        id: 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        mode,
+        createdAt: new Date().toISOString(),
+        currentIndex: 0,
+        completed: false,
+        recordedToHistory: false,
+        items
+      };
+    }
+
+    function startNewTest(mode = 'standard', explicitIds = null) {
+      state.session = buildSessionQuestions(mode, explicitIds);
+      persistAll();
+      document.getElementById('summaryCard').classList.add('hidden');
+      document.getElementById('historyPanel').classList.add('hidden');
+      renderAll();
+      showToast(mode === 'mistakes' ? 'Қателермен жұмыс сессиясы басталды!' : 'Жаңа 25 сұрақтық тест басталды!');
+    }
+
+    // =========================================================================
+    // 4. ANSWERING, MASTERY & HISTORY LOGIC
+    // =========================================================================
+    function handleSelectOption(variantIndex) {
+      const session = state.session;
+      if (!session || !session.items[session.currentIndex]) return;
+
+      const item = session.items[session.currentIndex];
+      const bankQ = getQuestionById(item.questionId);
+      if (!bankQ) return;
+
+      const chosenVariant = item.shuffledVariants[variantIndex];
+      if (!chosenVariant) return;
+
+      const isCorrect = chosenVariant === bankQ.correct;
+      item.userAnswer = chosenVariant;
+      item.isCorrect = isCorrect;
+
+      const masteredSet = new Set(state.masteredIds);
+      if (isCorrect) {
+        masteredSet.add(bankQ.id);
+        state.missedQueue = state.missedQueue.filter((id) => id !== bankQ.id);
+      } else {
+        if (!state.missedQueue.includes(bankQ.id)) {
+          state.missedQueue.push(bankQ.id);
+        }
+      }
+      state.masteredIds = Array.from(masteredSet);
+
+      persistAll();
+      renderStats();
+      renderNavGrid();
+      renderCurrentQuestion();
+    }
+
+    function finalizeSession(showSummary = true) {
+      const session = state.session;
+      if (!session) return;
+
+      const total = session.items.length;
+      const correctCount = session.items.filter((i) => i.isCorrect === true).length;
+      const answeredCount = session.items.filter((i) => i.userAnswer !== null).length;
+
+      session.completed = true;
+
+      if (!session.recordedToHistory) {
+        session.recordedToHistory = true;
+        state.history.unshift({
+          sessionId: session.id,
+          mode: session.mode,
+          date: new Date().toISOString(),
+          correct: correctCount,
+          total,
+          answered: answeredCount,
+          questionIds: session.items.map((i) => i.questionId),
+          wrongIds: session.items.filter((i) => i.isCorrect === false).map((i) => i.questionId)
+        });
+        if (state.history.length > 50) {
+          state.history = state.history.slice(0, 50);
+        }
+      }
+
+      persistAll();
+      renderStats();
+
+      if (showSummary) {
+        renderSummaryCard(correctCount, total, answeredCount);
+      }
+    }
+
+    function renderSummaryCard(correctCount, total, answeredCount) {
+      const card = document.getElementById('summaryCard');
+      const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      document.getElementById('summaryScoreTitle').textContent = `${correctCount} / ${total} дұрыс (${pct}%)`;
+      document.getElementById('summarySubtitle').textContent =
+        `Жауап берілгені: ${answeredCount}/${total} • Жалпы меңгерілгені: ${state.masteredIds.length}/${QUESTIONS_BANK.length}`;
+
+      const wrongItems = state.session.items.filter((i) => i.isCorrect === false);
+      const wrongListEl = document.getElementById('summaryWrongList');
+      const btnReviewWrong = document.getElementById('btnReviewWrong');
+
+      if (wrongItems.length === 0) {
+        btnReviewWrong.classList.add('hidden');
+        wrongListEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-200 text-sm font-medium">
+            Керемет! Бұл сессияда қате жіберілген сұрақтар жоқ.
+          </div>
+        `;
+      } else {
+        btnReviewWrong.classList.remove('hidden');
+        wrongListEl.innerHTML =
+          `<div class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Қате жауап берілген сұрақтар (${wrongItems.length})</div>` +
+          wrongItems
+            .map((item) => {
+              const q = getQuestionById(item.questionId);
+              const sessionIdx = state.session.items.findIndex((x) => x.questionId === item.questionId);
+              return `
+                <div class="p-3.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/70">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="text-sm font-bold text-slate-900 dark:text-white">
+                      #${sessionIdx + 1} (Q${q.id}): ${escapeHTML(q.question)}
+                    </div>
+                    <button
+                      type="button"
+                      onclick="jumpToQuestion(${sessionIdx})"
+                      class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 cursor-pointer"
+                    >
+                      Өту
+                    </button>
+                  </div>
+                  <div class="text-xs mt-1.5 text-rose-700 dark:text-rose-300">
+                    Сіздің жауабыңыз: <span class="font-semibold">${escapeHTML(item.userAnswer || 'Жауап берілмеді')}</span>
+                  </div>
+                  <div class="text-xs mt-0.5 text-emerald-700 dark:text-emerald-300">
+                    Дұрыс жауап: <span class="font-semibold">${escapeHTML(q.correct)}</span>
+                  </div>
+                  <div class="text-xs mt-2 text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <span class="font-semibold">Түсіндірме:</span> ${escapeHTML(q.explanation)}
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+      }
+
+      card.classList.remove('hidden');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // =========================================================================
+    // 5. RENDERING UI COMPONENTS
+    // =========================================================================
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderStats() {
+      const masteredCount = state.masteredIds.length;
+      const pct = Math.round((masteredCount / QUESTIONS_BANK.length) * 100);
+
+      document.getElementById('statMastered').textContent = masteredCount;
+      document.getElementById('masteryProgressBar').style.width = `${pct}%`;
+
+      const missedCount = state.missedQueue.length;
+      document.getElementById('statMissedQueue').textContent = missedCount;
+      document.getElementById('missedCountPill').textContent = missedCount;
+
+      const session = state.session;
+      const total = session ? session.items.length : SESSION_SIZE;
+      const correct = session ? session.items.filter((i) => i.isCorrect === true).length : 0;
+      const answered = session ? session.items.filter((i) => i.userAnswer !== null).length : 0;
+
+      document.getElementById('statSessionCorrect').textContent = correct;
+      document.getElementById('statSessionTotal').textContent = `/ ${total} дұрыс`;
+      document.getElementById('statSessionAnswered').textContent = `Жауап берілді: ${answered}/${total}`;
+
+      const badge = document.getElementById('modeBadge');
+      if (session && session.mode === 'mistakes') {
+        badge.textContent = `Қателермен жұмыс (${total} сұрақ)`;
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+      } else {
+        badge.textContent = `${total} сұрақтық тест`;
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+      }
+
+      document.getElementById('statHistoryCount').textContent = state.history.length;
+      if (state.history.length > 0) {
+        const best = state.history.reduce((max, h) => {
+          const r = h.total > 0 ? h.correct / h.total : 0;
+          return r > max.ratio ? { ratio: r, label: `${h.correct}/${h.total}` } : max;
+        }, { ratio: -1, label: '—' });
+        document.getElementById('statBestScore').textContent = `Үздік: ${best.label}`;
+      } else {
+        document.getElementById('statBestScore').textContent = 'Үздік: —';
+      }
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('navGrid');
+      const session = state.session;
+      if (!session) {
+        grid.innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = session.items
+        .map((item, idx) => {
+          const isCurrent = idx === session.currentIndex;
+          let colorClasses = 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
+
+          if (item.isCorrect === true) {
+            colorClasses = 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-600';
+          } else if (item.isCorrect === false) {
+            colorClasses = 'bg-rose-500 hover:bg-rose-600 text-white border-rose-600';
+          }
+
+          const activeRing = isCurrent ? 'ring-2 ring-indigo-600 dark:ring-indigo-400 ring-offset-2 ring-offset-white dark:ring-offset-slate-900 font-extrabold' : 'font-semibold';
+
+          return `
+            <button
+              type="button"
+              onclick="jumpToQuestion(${idx})"
+              title="Сұрақ #${idx + 1} (Банктегі #Q${item.questionId})"
+              class="h-9 rounded-lg text-xs border transition flex items-center justify-center cursor-pointer ${colorClasses} ${activeRing}"
+            >
+              ${idx + 1}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function renderCurrentQuestion() {
+      const session = state.session;
+      if (!session || !session.items.length) return;
+
+      const idx = session.currentIndex;
+      const item = session.items[idx];
+      const bankQ = getQuestionById(item.questionId);
+      if (!bankQ) return;
+
+      document.getElementById('qPositionLabel').textContent = `Сұрақ ${idx + 1} / ${session.items.length}`;
+      document.getElementById('qBankIdLabel').textContent = `#Q${bankQ.id}`;
+
+      const priorityTag = document.getElementById('qPriorityTag');
+      if (item.isPriority || state.missedQueue.includes(bankQ.id)) {
+        priorityTag.classList.remove('hidden');
+      } else {
+        priorityTag.classList.add('hidden');
+      }
+
+      document.getElementById('questionText').textContent = bankQ.question;
+
+      const variantsList = document.getElementById('variantsList');
+      const hasAnswered = item.userAnswer !== null;
+
+      variantsList.innerHTML = item.shuffledVariants
+        .map((variant, vIdx) => {
+          const letter = LETTERS[vIdx] || String(vIdx + 1);
+          const isChosen = item.userAnswer === variant;
+          const isRightOption = variant === bankQ.correct;
+
+          let btnStyle =
+            'bg-slate-50 hover:bg-indigo-50/70 dark:bg-slate-800/70 dark:hover:bg-indigo-950/40 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100';
+          let badgeStyle =
+            'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200';
+
+          if (hasAnswered) {
+            if (isRightOption) {
+              btnStyle =
+                'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-950 dark:text-emerald-100';
+              badgeStyle = 'bg-emerald-600 border-emerald-600 text-white';
+            } else if (isChosen && !isRightOption) {
+              btnStyle =
+                'bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-950 dark:text-rose-100';
+              badgeStyle = 'bg-rose-600 border-rose-600 text-white';
+            } else {
+              btnStyle =
+                'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 opacity-80';
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              onclick="handleSelectOption(${vIdx})"
+              class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-center gap-3.5 cursor-pointer ${btnStyle}"
+            >
+              <span class="w-8 h-8 rounded-lg border font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 ${badgeStyle}">
+                ${letter}
+              </span>
+              <span class="text-sm sm:text-base font-medium leading-snug flex-1">${escapeHTML(variant)}</span>
+              ${hasAnswered && isRightOption ? '<span class="text-emerald-600 dark:text-emerald-400 font-bold text-sm">✓</span>' : ''}
+              ${hasAnswered && isChosen && !isRightOption ? '<span class="text-rose-600 dark:text-rose-400 font-bold text-sm">✕</span>' : ''}
+            </button>
+          `;
+        })
+        .join('');
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      if (hasAnswered) {
+        feedbackBox.classList.remove('hidden');
+        const iconEl = document.getElementById('feedbackIcon');
+        const titleEl = document.getElementById('feedbackTitle');
+        const correctLineEl = document.getElementById('feedbackCorrectLine');
+        const expEl = document.getElementById('feedbackExplanation');
+
+        if (item.isCorrect) {
+          feedbackBox.className =
+            'mt-5 rounded-xl p-4 border bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100';
+          iconEl.textContent = '✅';
+          titleEl.textContent = 'Дұрыс жауап!';
+          correctLineEl.innerHTML = 'Бұл сұрақ <span class="font-semibold">меңгерілген</span> сұрақтар қатарына қосылды.';
+        } else {
+          feedbackBox.className =
+            'mt-5 rounded-xl p-4 border bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-950 dark:text-rose-100';
+          iconEl.textContent = '❌';
+          titleEl.textContent = 'Қате жауап';
+          correctLineEl.innerHTML = `Дұрыс нұсқа: <span class="font-bold underline">${escapeHTML(bankQ.correct)}</span> • Сұрақ қайталау тізіміне сақталды.`;
+        }
+        expEl.textContent = bankQ.explanation;
+      } else {
+        feedbackBox.classList.add('hidden');
+      }
+
+      document.getElementById('btnPrev').disabled = idx <= 0;
+      const btnNext = document.getElementById('btnNext');
+      if (idx >= session.items.length - 1) {
+        btnNext.textContent = 'Нәтижені көру ✓';
+        btnNext.disabled = false;
+      } else {
+        btnNext.textContent = 'Келесі →';
+        btnNext.disabled = false;
+      }
+    }
+
+    function renderHistoryPanel() {
+      const listEl = document.getElementById('historyList');
+      if (!state.history.length) {
+        listEl.innerHTML = `
+          <div class="text-sm text-slate-500 dark:text-slate-400 py-6 text-center">
+            Әзірге сақталған тест нәтижелері жоқ. Сессияны аяқтаған соң нәтиже мұнда көрінеді.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.history
+        .map((entry, idx) => {
+          const dt = new Date(entry.date);
+          const formattedDate = isNaN(dt.getTime())
+            ? entry.date
+            : dt.toLocaleString('kk-KZ', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+              });
+          const pct = entry.total > 0 ? Math.round((entry.correct / entry.total) * 100) : 0;
+          const modeLabel = entry.mode === 'mistakes' ? 'Қателермен жұмыс' : '25 сұрақтық тест';
+
+          return `
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-bold text-slate-900 dark:text-white">#${state.history.length - idx} • ${modeLabel}</span>
+                  <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${
+                    pct >= 80
+                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                      : pct >= 50
+                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                      : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
+                  }">
+                    ${entry.correct} / ${entry.total} (${pct}%)
+                  </span>
+                </div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  ${formattedDate} • Жауап берілгені: ${entry.answered}/${entry.total}
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="retakeHistorySession(${idx})"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shrink-0 cursor-pointer"
+              >
+                Қайта тапсыру
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function retakeHistorySession(historyIndex) {
+      const entry = state.history[historyIndex];
+      if (!entry || !Array.isArray(entry.questionIds) || !entry.questionIds.length) return;
+      startNewTest('standard', entry.questionIds);
+    }
+
+    function jumpToQuestion(index) {
+      const session = state.session;
+      if (!session) return;
+      if (index < 0 || index >= session.items.length) return;
+      session.currentIndex = index;
+      persistAll();
+      renderNavGrid();
+      renderCurrentQuestion();
+      document.getElementById('questionCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function renderAll() {
+      renderStats();
+      renderNavGrid();
+      renderCurrentQuestion();
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS & KEYBOARD SHORTCUTS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadPersistedState();
+
+      if (!state.session || !Array.isArray(state.session.items) || state.session.items.length === 0) {
+        state.session = buildSessionQuestions('standard');
+        persistAll();
+      }
+
+      renderAll();
+
+      document.getElementById('btnNewTest').addEventListener('click', () => {
+        startNewTest('standard');
+      });
+
+      document.getElementById('btnMistakesDrill').addEventListener('click', () => {
+        if (state.missedQueue.length === 0) {
+          showToast('Қазір қайталау қажет қате сұрақтар тізімі бос!');
+          return;
+        }
+        startNewTest('mistakes');
+      });
+
+      document.getElementById('btnHistory').addEventListener('click', () => {
+        const panel = document.getElementById('historyPanel');
+        const isHidden = panel.classList.contains('hidden');
+        if (isHidden) {
+          renderHistoryPanel();
+          panel.classList.remove('hidden');
+          panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          panel.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('btnCloseHistory').addEventListener('click', () => {
+        document.getElementById('historyPanel').classList.add('hidden');
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        openConfirmModal(
+          'Прогресті толық тазарту',
+          'Меңгерілген сұрақтар, қателер тізімі, нәтиже тарихы және ағымдағы сессия өшіріледі. Жалғастыру керек пе?',
+          () => {
+            state.masteredIds = [];
+            state.missedQueue = [];
+            state.history = [];
+            state.session = buildSessionQuestions('standard');
+            persistAll();
+            document.getElementById('summaryCard').classList.add('hidden');
+            document.getElementById('historyPanel').classList.add('hidden');
+            renderAll();
+            showToast('Барлық прогресс тазартылды, жаңа тест басталды.');
+          }
+        );
+      });
+
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      document.getElementById('btnPrev').addEventListener('click', () => {
+        if (!state.session) return;
+        jumpToQuestion(state.session.currentIndex - 1);
+      });
+
+      document.getElementById('btnNext').addEventListener('click', () => {
+        const session = state.session;
+        if (!session) return;
+        if (session.currentIndex < session.items.length - 1) {
+          jumpToQuestion(session.currentIndex + 1);
+        } else {
+          finalizeSession(true);
+        }
+      });
+
+      document.getElementById('btnFinishSession').addEventListener('click', () => {
+        finalizeSession(true);
+      });
+
+      document.getElementById('btnReviewWrong').addEventListener('click', () => {
+        const session = state.session;
+        if (!session) return;
+        const firstWrongIdx = session.items.findIndex((i) => i.isCorrect === false);
+        if (firstWrongIdx !== -1) {
+          jumpToQuestion(firstWrongIdx);
+        }
+      });
+
+      document.getElementById('btnStartNextFromSummary').addEventListener('click', () => {
+        startNewTest('standard');
+      });
+
+      document.getElementById('modalCancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('modalConfirm').addEventListener('click', () => {
+        const cb = pendingConfirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+        const modal = document.getElementById('confirmModal');
+        if (modal && !modal.classList.contains('hidden')) {
+          if (e.key === 'Escape') closeConfirmModal();
+          return;
+        }
+
+        const key = e.key.toUpperCase();
+        const letterIdx = LETTERS.indexOf(key);
+        if (letterIdx !== -1) {
+          const session = state.session;
+          const item = session && session.items[session.currentIndex];
+          if (item && letterIdx < item.shuffledVariants.length) {
+            e.preventDefault();
+            handleSelectOption(letterIdx);
+          }
+          return;
+        }
+
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          if (state.session && state.session.currentIndex > 0) {
+            jumpToQuestion(state.session.currentIndex - 1);
+          }
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          if (state.session && state.session.currentIndex < state.session.items.length - 1) {
+            jumpToQuestion(state.session.currentIndex + 1);
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
