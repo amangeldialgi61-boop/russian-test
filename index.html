@@ -1830,10 +1830,7 @@
         shuffleArray(state.missedQueue).forEach((id) => addId(id, true));
         const unmastered = shuffleArray(QUESTIONS_BANK.filter((q) => !masteredSet.has(q.id)).map((q) => q.id));
         unmastered.forEach((id) => addId(id, false));
-        if (selectedIds.length < SESSION_SIZE) {
-          const rest = shuffleArray(QUESTIONS_BANK.map((q) => q.id));
-          rest.forEach((id) => addId(id, false));
-        }
+        // Меңгерілген сұрақтар қайта қосылмайды
       } else {
         // Prioritize missed queue first
         shuffleArray(state.missedQueue).forEach((id) => addId(id, true));
@@ -1861,10 +1858,7 @@
           }
         }
 
-        if (selectedIds.length < SESSION_SIZE) {
-          const remaining = shuffleArray(QUESTIONS_BANK.map((q) => q.id).filter((id) => !selectedSet.has(id)));
-          remaining.forEach((id) => addId(id, false));
-        }
+        // Меңгерілген сұрақтар қайта қосылмайды
       }
 
       const items = selectedIds.map((qId) => {
@@ -1890,12 +1884,21 @@
     }
 
     function startNewTest(mode = 'standard', explicitIds = null) {
-      state.session = buildSessionQuestions(mode, explicitIds);
+      const nextSession = buildSessionQuestions(mode, explicitIds);
+      if (nextSession.items.length === 0) {
+        showToast('Барлық 151 сұрақ меңгерілді! Қайта бастау үшін «Прогресті тазарту» түймесін басыңыз.');
+        return;
+      }
+      state.session = nextSession;
       persistAll();
       document.getElementById('summaryCard').classList.add('hidden');
       document.getElementById('historyPanel').classList.add('hidden');
       renderAll();
-      showToast(mode === 'mistakes' ? 'Қателермен жұмыс сессиясы басталды!' : 'Жаңа 25 сұрақтық тест басталды!');
+      if (mode === 'mistakes') {
+        showToast(`Қателермен жұмыс сессиясы басталды (${nextSession.items.length} сұрақ)!`);
+      } else {
+        showToast(`Жаңа тест басталды (${nextSession.items.length} сұрақ)!`);
+      }
     }
 
     // =========================================================================
