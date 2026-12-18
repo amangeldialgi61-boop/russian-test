@@ -56,7 +56,7 @@
             Орыс тілі Мини-Тренажері (151 Сұрақ)
           </h1>
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Әр сессияда 25 сұрақ • Қатеге орысша түсіндірме • Автоматты сақтау
+            Әр сессияда 25 сұрақ • Қатеге түсіндірме • Автоматты сақтау
           </p>
         </div>
 
@@ -158,7 +158,7 @@
           <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm ring-2 ring-indigo-600 inline-block"></span> Ағымдағы</span>
         </div>
       </div>
-      <div id="navGrid" class="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-13 lg:grid-cols-25 gap-1.5"></div>
+      <div id="navGrid" class="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-[repeat(13,minmax(0,1fr))] lg:grid-cols-[repeat(25,minmax(0,1fr))] gap-1.5"></div>
     </section>
 
     <!-- Active Question Card -->
@@ -183,7 +183,7 @@
       <!-- Variants Container -->
       <div id="variantsList" class="space-y-2.5"></div>
 
-      <!-- Feedback & Kazakh Explanation Box -->
+      <!-- Feedback & Explanation Box -->
       <div id="feedbackBox" class="hidden mt-5 rounded-xl p-4 border transition-all">
         <div class="flex items-start gap-3">
           <div id="feedbackIcon" class="text-xl leading-none mt-0.5"></div>
@@ -275,8 +275,8 @@
     </section>
   </div>
 
-  <!-- Custom Confirmation Modal (No alert/confirm) -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+  <!-- Custom Confirmation Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-xl">
       <h4 id="modalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Растау</h4>
       <p id="modalMessage" class="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed"></p>
@@ -305,7 +305,6 @@
   <script>
     // =========================================================================
     // 1. COMPLETE 151-QUESTION BANK FROM "Русский язык I ТЕСТИРОВАНИЕ_2.docx"
-    //    (Strictly numbered sequentially from id: 1 to id: 151)
     // =========================================================================
     const QUESTIONS_BANK = [
       {
@@ -1731,6 +1730,7 @@
         localStorage.setItem(key, JSON.stringify(value));
       } catch (err) {
         console.warn('Storage write error for', key, err);
+        showToast('Сақтау кезінде қате шықты (браузер жады толуы мүмкін).');
       }
     }
 
@@ -1830,12 +1830,9 @@
         shuffleArray(state.missedQueue).forEach((id) => addId(id, true));
         const unmastered = shuffleArray(QUESTIONS_BANK.filter((q) => !masteredSet.has(q.id)).map((q) => q.id));
         unmastered.forEach((id) => addId(id, false));
-        // Меңгерілген сұрақтар қайта қосылмайды
       } else {
-        // Prioritize missed queue first
         shuffleArray(state.missedQueue).forEach((id) => addId(id, true));
 
-        // Sample evenly across 5 buckets (~30 questions each) across the 151-question bank
         const unmastered = QUESTIONS_BANK.filter((q) => !masteredSet.has(q.id) && !selectedSet.has(q.id));
         const bucketCount = 5;
         const buckets = Array.from({ length: bucketCount }, () => []);
@@ -1857,8 +1854,6 @@
             }
           }
         }
-
-        // Меңгерілген сұрақтар қайта қосылмайды
       }
 
       const items = selectedIds.map((qId) => {
@@ -1909,6 +1904,8 @@
       if (!session || !session.items[session.currentIndex]) return;
 
       const item = session.items[session.currentIndex];
+      if (item.userAnswer !== null) return;
+
       const bankQ = getQuestionById(item.questionId);
       if (!bankQ) return;
 
@@ -1946,18 +1943,23 @@
 
       session.completed = true;
 
-      if (!session.recordedToHistory) {
+      const entryData = {
+        sessionId: session.id,
+        mode: session.mode,
+        date: new Date().toISOString(),
+        correct: correctCount,
+        total,
+        answered: answeredCount,
+        questionIds: session.items.map((i) => i.questionId),
+        wrongIds: session.items.filter((i) => i.isCorrect === false).map((i) => i.questionId)
+      };
+
+      const existingIdx = state.history.findIndex((h) => h.sessionId === session.id);
+      if (existingIdx !== -1) {
+        state.history[existingIdx] = entryData;
+      } else {
         session.recordedToHistory = true;
-        state.history.unshift({
-          sessionId: session.id,
-          mode: session.mode,
-          date: new Date().toISOString(),
-          correct: correctCount,
-          total,
-          answered: answeredCount,
-          questionIds: session.items.map((i) => i.questionId),
-          wrongIds: session.items.filter((i) => i.isCorrect === false).map((i) => i.questionId)
-        });
+        state.history.unshift(entryData);
         if (state.history.length > 50) {
           state.history = state.history.slice(0, 50);
         }
@@ -2036,11 +2038,11 @@
     // =========================================================================
     function escapeHTML(str) {
       return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
     }
 
     function renderStats() {
@@ -2173,7 +2175,8 @@
             <button
               type="button"
               onclick="handleSelectOption(${vIdx})"
-              class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-center gap-3.5 cursor-pointer ${btnStyle}"
+              ${hasAnswered ? 'disabled' : ''}
+              class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-center gap-3.5 ${hasAnswered ? 'cursor-default' : 'cursor-pointer'} ${btnStyle}"
             >
               <span class="w-8 h-8 rounded-lg border font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 ${badgeStyle}">
                 ${letter}
@@ -2421,7 +2424,7 @@
         if (letterIdx !== -1) {
           const session = state.session;
           const item = session && session.items[session.currentIndex];
-          if (item && letterIdx < item.shuffledVariants.length) {
+          if (item && item.userAnswer === null && letterIdx < item.shuffledVariants.length) {
             e.preventDefault();
             handleSelectOption(letterIdx);
           }
