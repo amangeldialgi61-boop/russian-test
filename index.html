@@ -26,7 +26,6 @@
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-    /* Subtle scrollbar for history modal/drawer */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -2008,7 +2007,7 @@
                     </div>
                     <button
                       type="button"
-                      onclick="jumpToQuestion(${sessionIdx})"
+                      data-jump-index="${sessionIdx}"
                       class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 cursor-pointer"
                     >
                       Өту
@@ -2038,11 +2037,11 @@
     // =========================================================================
     function escapeHTML(str) {
       return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function renderStats() {
@@ -2110,7 +2109,7 @@
           return `
             <button
               type="button"
-              onclick="jumpToQuestion(${idx})"
+              data-jump-index="${idx}"
               title="Сұрақ #${idx + 1} (Банктегі #Q${item.questionId})"
               class="h-9 rounded-lg text-xs border transition flex items-center justify-center cursor-pointer ${colorClasses} ${activeRing}"
             >
@@ -2174,7 +2173,7 @@
           return `
             <button
               type="button"
-              onclick="handleSelectOption(${vIdx})"
+              data-variant-index="${vIdx}"
               ${hasAnswered ? 'disabled' : ''}
               class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-center gap-3.5 ${hasAnswered ? 'cursor-default' : 'cursor-pointer'} ${btnStyle}"
             >
@@ -2273,7 +2272,7 @@
               </div>
               <button
                 type="button"
-                onclick="retakeHistorySession(${idx})"
+                data-retake-index="${idx}"
                 class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shrink-0 cursor-pointer"
               >
                 Қайта тапсыру
@@ -2308,7 +2307,7 @@
     }
 
     // =========================================================================
-    // 6. EVENT LISTENERS & KEYBOARD SHORTCUTS
+    // 6. EVENT LISTENERS (DELEGATED) & KEYBOARD SHORTCUTS
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       loadPersistedState();
@@ -2319,6 +2318,38 @@
       }
 
       renderAll();
+
+      // Delegated click listener for answer variants
+      document.getElementById('variantsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-variant-index]');
+        if (!btn || btn.disabled) return;
+        const idx = Number(btn.dataset.variantIndex);
+        if (!Number.isNaN(idx)) handleSelectOption(idx);
+      });
+
+      // Delegated click listener for nav grid jump buttons
+      document.getElementById('navGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-jump-index]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.jumpIndex);
+        if (!Number.isNaN(idx)) jumpToQuestion(idx);
+      });
+
+      // Delegated click listener for summary wrong list jump buttons
+      document.getElementById('summaryWrongList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-jump-index]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.jumpIndex);
+        if (!Number.isNaN(idx)) jumpToQuestion(idx);
+      });
+
+      // Delegated click listener for history retake buttons
+      document.getElementById('historyList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-retake-index]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.retakeIndex);
+        if (!Number.isNaN(idx)) retakeHistorySession(idx);
+      });
 
       document.getElementById('btnNewTest').addEventListener('click', () => {
         startNewTest('standard');
